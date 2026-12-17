@@ -114,7 +114,7 @@ function meView(){
   return`<div class="hero"><div><div class="big">${esc(S.me.name)}</div><div class="note">${n} de ${stages().length} etapas completadas</div></div><div style="text-align:end"><div class="note">Tiempo total</div><div class="total">${fmt(t)}</div></div></div>`+
   stages().map((s,i)=>{const r=S.mine[s.id]||{},running=r.started_at&&!r.ended_at,done=!!r.ended_at,open=isOpen(s);
     let body='';
-    if(running)body=`<div class="clock" data-start="${Date.parse(r.started_at)}">0:00</div>${progHtml(s)}<p class="note" id="gps-${esc(s.id)}">${S.gpsMsg?esc(S.gpsMsg):'Buscando señal GPS…'}</p>${S.gpsDenied?GPS_HELP:''}<p class="note">Mantén la pantalla encendida y esta página abierta para que la ruta quede completa.</p><div class="row"><button class="b stop" data-act="end" data-s="${esc(s.id)}">Detener y guardar</button><button class="b" data-act="cancel" data-s="${esc(s.id)}">Cancelar</button></div>`;
+    if(running)body=`<div class="clock" data-start="${Date.parse(r.started_at)}">0:00</div>${progHtml(s)}<p class="note" id="gps-${esc(s.id)}">${S.gpsMsg?esc(S.gpsMsg):'Buscando señal GPS…'}</p>${S.gpsDenied?GPS_HELP:''}<p class="note" id="live-ok-${esc(s.id)}"></p><p class="note">Mantén la pantalla encendida y esta página abierta para que la ruta quede completa.</p><div class="row"><button class="b stop" data-act="end" data-s="${esc(s.id)}">Detener y guardar</button><button class="b" data-act="cancel" data-s="${esc(s.id)}">Cancelar</button></div>`;
     else if(done){const pv=S.preview[s.id];body=`<div class="row"><span class="total">${fmt(ms(r))}</span><span class="pill ok">Cumplida</span>${r.dist_m?`<span class="pill">${km(r.dist_m)}</span>`:''}${r.ok?'<span class="pill ok">Validada</span>':''}</div>
       <div class="row">${pv?`<img class="thumb" src="${pv}" alt="Tu foto">`:''}${routeSvg(r.track)}${r.photo?'<span class="note">Foto enviada.</span>':''}
       <label class="b"><input class="sr" type="file" accept="image/*" capture="environment" data-s="${esc(s.id)}">${r.photo?'Cambiar foto':'Agregar foto (opcional)'}</label></div>`}
@@ -165,7 +165,7 @@ function startGps(sid){
   if(!navigator.geolocation){S.gpsMsg='Este celular no tiene GPS disponible. El tiempo sí se guarda.';return}
   watch=navigator.geolocation.watchPosition(p=>{
     const e0=$('gps-'+sid);
-    if(p.coords.accuracy>50){if(e0)e0.textContent='Señal GPS débil (±'+Math.round(p.coords.accuracy)+' m). Si estás bajo techo, sal al aire libre.';return}
+    if(p.coords.accuracy>50){if(e0)e0.textContent='Señal GPS débil (±'+Math.round(p.coords.accuracy)+' m). Si estás bajo techo, sal al aire libre.';ping(sid,[+p.coords.latitude.toFixed(6),+p.coords.longitude.toFixed(6)],p.coords.accuracy);return}
     const pt=[+p.coords.latitude.toFixed(6),+p.coords.longitude.toFixed(6)],last=track[track.length-1];
     if(!last||hav(last,pt)>8){track.push(pt);ls.set('x3t-'+sid,track)}
     const e=$('gps-'+sid);if(e)e.textContent='GPS activo · precisión '+Math.round(p.coords.accuracy)+' m';updProg(sid);ping(sid,pt,p.coords.accuracy)},
@@ -174,7 +174,7 @@ function startGps(sid){
   {enableHighAccuracy:true,maximumAge:3000,timeout:20000});
 }
 let lastPing=0;
-function ping(sid,pt,acc){if(!S.me||Date.now()-lastPing<8000)return;lastPing=Date.now();sb.rpc('ping',{...who(),p_stage:sid,p_lat:pt[0],p_lng:pt[1],p_acc:Math.round(acc),p_dist:Math.round(dist(track))}).then(r=>{if(r.error)console.warn(r.error)})}
+function ping(sid,pt,acc){if(!S.me||Date.now()-lastPing<8000)return;lastPing=Date.now();sb.rpc('ping',{...who(),p_stage:sid,p_lat:pt[0],p_lng:pt[1],p_acc:Math.round(acc),p_dist:Math.round(dist(track))}).then(r=>{const e=$('live-ok-'+sid);if(e)e.textContent=r.error?'No se pudo enviar tu posición al mapa.':'Posición enviada al mapa en vivo.';if(r.error){console.warn(r.error);lastPing=0}})}
 function stopGps(){lastPing=0;if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;keepAwake(false);let t=track;
   if(t.length>1500){const k=t.length/1500;t=Array.from({length:1500},(_,i)=>t[Math.floor(i*k)]).concat([t[t.length-1]])}return t}
 
