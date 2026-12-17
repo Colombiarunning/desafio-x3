@@ -1,0 +1,55 @@
+# Desafío X3
+
+Página web para desafíos deportivos por etapas (Calera, Guadalupe y El Vino).
+
+- Los participantes se inscriben con nombre, correo y cédula, y autorizan el tratamiento de sus datos.
+- Cada etapa está **bloqueada** hasta que el organizador la habilita o llega su fecha de apertura.
+- **Iniciar etapa** pone en marcha el cronómetro. Las horas de inicio y fin las registra el servidor, así que nadie puede alterar su tiempo desde el celular.
+- El GPS muestra en vivo los km recorridos y los que faltan.
+- **Detener y guardar** muestra "¡FELICITACIONES! CUMPLISTE LA ETAPA", con la opción de agregar una foto.
+- Hay clasificación general y por etapa. Públicamente solo se ven el nombre y el tiempo.
+- El panel del organizador está en `/#organizar`. Ahí se configuran las etapas, se ven correo, cédula, fotos y rutas, se validan etapas y se descarga un CSV.
+
+## Archivos
+
+| Archivo | Qué es |
+|---|---|
+| `index.html` | La página |
+| `app.js` | La lógica de la app |
+| `config.js` | La URL y la clave pública de Supabase |
+| `supabase/schema.sql` | Tablas, permisos, funciones y almacenamiento de fotos |
+
+## Puesta en marcha
+
+### 1. Supabase: base de datos
+1. Entra a tu proyecto en supabase.com y abre **SQL Editor**, luego **New query**.
+2. Pega todo el contenido de `supabase/schema.sql` y pulsa **Run**. Debe decir "Success".
+
+### 2. Supabase: tu usuario de organizador
+1. Ve a **Authentication**, luego **Users**, luego **Add user** y **Create new user**. Pon tu correo y una contraseña, y marca **Auto Confirm User**.
+2. Vuelve a **SQL Editor** y ejecuta esto, cambiando el correo por el tuyo:
+   ```sql
+   insert into public.admins (user_id)
+   select id from auth.users where email = 'TU_CORREO@ejemplo.com';
+   ```
+3. Ve a **Authentication**, luego **Sign In / Providers**, y apaga **Allow new users to sign up**. Así nadie más puede crear cuentas de organizador.
+
+### 3. Conectar la página con Supabase
+1. En Supabase abre **Project Settings** y luego **API Keys** (o **Data API**). Copia:
+   - la **Project URL** (algo como `https://abcd.supabase.co`)
+   - la clave **anon / public** (o **publishable**)
+2. Pon esos dos valores en `config.js`.
+   La clave pública está hecha para ir en la página. **Nunca** uses la `service_role` o `secret`.
+
+### 4. Vercel: publicar
+1. En vercel.com pulsa **Add New**, luego **Project**, e importa el repositorio `desafio-x3`.
+2. En **Framework Preset** elige **Other**. No hace falta configurar nada más. Pulsa **Deploy**.
+3. Vercel te da el enlace, por ejemplo `desafio-x3.vercel.app`. Ese es el enlace para los participantes.
+4. Tu panel queda en `desafio-x3.vercel.app/#organizar`.
+
+Cada cambio que se suba a GitHub se publica solo en Vercel.
+
+## Notas
+- El GPS del navegador necesita que la pantalla siga encendida y la página abierta. La app pide al celular que no apague la pantalla mientras corre una etapa. Si el participante bloquea el teléfono, la ruta puede quedar cortada, pero el tiempo sí queda bien.
+- Si alguien cambia de celular, entra con **Ya me inscribí**, usando su cédula y su correo.
+- Para borrar un participante, hazlo en Supabase: **Table Editor**, tabla `participants`, borrar la fila. Sus tiempos y datos se borran con él.

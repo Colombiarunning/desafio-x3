@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#d7301f">
+<title>Desafío X3</title>
+<meta name="description" content="Inscríbete, inicia cada etapa del desafío y registra tu tiempo y tu ruta.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23d7301f'/%3E%3Ctext x='32' y='42' font-size='26' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EX3%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f4f0,#141312);--card:light-dark(#fff,#1f1d1b);--ink:light-dark(#171512,#f3efe9);--mute:light-dark(#5e5850,#b3aba1);--line:light-dark(#e3ddd4,#34302c);--red:#d7301f;--red2:light-dark(#b0200f,#ff6a55);--yel:#ffd23f;--ok:light-dark(#1d7a46,#5fd393)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Barlow Condensed",Impact,sans-serif;line-height:1.05;margin:0}
+header{background:var(--red);color:#fff;padding:22px 16px 0}
+.wrap{max-width:900px;margin:0 auto}
+header h1{font-size:clamp(34px,7vw,52px);font-weight:800}
+header p{margin:4px 0 14px;opacity:.92}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{background:none;border:0;color:#fff;font:600 16px Barlow,sans-serif;padding:12px 16px;min-height:44px;border-radius:10px 10px 0 0;cursor:pointer;opacity:.85}
+nav button[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+main{padding:20px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.stage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start}
+.num{grid-row:span 3;width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:800 22px "Barlow Condensed",sans-serif}
+.stage.done .num{background:var(--ok);color:#fff}
+.stage.live .num{background:var(--red);color:#fff}
+.stage h3{font-size:24px}
+.desc{color:var(--mute);margin:0}
+.clock{font:800 clamp(52px,14vw,92px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;color:var(--red2);margin:8px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+button.b,label.b{font:600 16px Barlow,sans-serif;min-height:48px;padding:10px 20px;border-radius:999px;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button.go{background:var(--red);border-color:var(--red);color:#fff;font-size:18px;padding:12px 26px}
+button.stop{background:var(--ink);border-color:var(--ink);color:var(--bg);font-size:18px;padding:12px 26px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,label.b:focus-within,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--line)}
+.pill.ok{background:var(--ok);color:#fff}
+.pill.warn{background:var(--yel);color:#171512}
+input,select,textarea{font:16px Barlow,sans-serif;width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+label.f{display:block;font-weight:600;margin:10px 0 4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.thumb{width:88px;height:88px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+svg.route{width:120px;height:88px;background:var(--bg);border-radius:10px;border:1px solid var(--line)}
+.note{font-size:14px;color:var(--mute)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;margin-bottom:16px}
+.hero .big{font-size:40px}
+.total{font:800 30px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:start;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+tr.first td{font-weight:700}
+.pos{font:800 22px "Barlow Condensed",sans-serif}
+.mini{width:44px;height:44px;object-fit:cover;border-radius:8px;vertical-align:middle}
+.scroll{overflow-x:auto}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px;z-index:8}.modal[hidden]{display:none}.congrats{background:var(--red);color:#fff;border-radius:20px;padding:32px 22px;text-align:center;max-width:440px;width:100%}.congrats h2{font-size:clamp(40px,11vw,60px);font-weight:800}.congrats p{margin:6px 0}.congrats .total{font-size:46px}.congrats .b{border-color:#fff;color:#fff}.congrats .b.w{background:#fff;color:var(--red)}.lock{opacity:.6}.lock .num{background:var(--line);color:var(--mute)}.tabs2{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.tabs2 button{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer}.tabs2 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.chk{display:flex;align-items:center;gap:8px;font-size:15px}.chk input{width:22px;min-height:22px}
+.prog{margin:6px 0 4px}.bar{height:14px;border-radius:999px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .4s}.prog p{margin:6px 0 0;font-size:18px}.prog b{font:800 26px 'Barlow Condensed',sans-serif}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;display:none;z-index:9}
+.edit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}.edit .row{grid-column:1/-1;margin:0}
+@media(max-width:600px){.edit{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1 id="title">Desafío X3</h1>
+  <p id="sub">Elige la etapa habilitada, inicia el cronómetro y detenlo al terminar.</p>
+  <nav>
+    <button data-tab="me" aria-current="page">Mi desafío</button>
+    <button data-tab="rank">Clasificación</button>
+    <button data-tab="admin" id="tab-admin" hidden>Organizar</button>
+  </nav>
+</div></header>
+<main class="wrap" id="view"><div class="card">Cargando el desafío…</div></main>
+<div class="modal" id="modal" hidden><div class="congrats" role="dialog" aria-modal="true" aria-labelledby="cg-t"><h2 id="cg-t">¡FELICITACIONES!</h2><p style="font-size:20px;font-weight:600">CUMPLISTE LA ETAPA</p><p id="cg-stage" style="font:800 28px 'Barlow Condensed',sans-serif"></p><div class="total" id="cg-time"></div><p class="note" style="color:#fff">Si quieres, agrega una foto de recuerdo o de prueba.</p><div class="row" style="justify-content:center"><label class="b w"><input class="sr" type="file" accept="image/*" capture="environment" id="cg-file">Agregar foto</label><button class="b" id="cg-close">Cerrar</button></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
