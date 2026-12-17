@@ -91,6 +91,14 @@ create policy r_admin_del on public.runs for delete using (public.is_admin());
 drop policy if exists a_self on public.admins;
 create policy a_self on public.admins for select using (user_id = auth.uid());
 
+-- Permisos de acceso por la API (los proyectos nuevos de Supabase no los dan por defecto)
+grant usage on schema public to anon, authenticated;
+grant select on public.config, public.participants to anon, authenticated;
+grant update on public.config to authenticated;
+grant delete on public.participants to authenticated;
+grant select on public.admins, public.private_data to authenticated;
+grant select, update, delete on public.runs to authenticated;
+
 -- El público ve tiempos y distancia, pero no la ruta GPS ni la foto
 revoke all on public.runs from anon;
 grant select (participant_id, stage, started_at, ended_at, dist_m, ok) on public.runs to anon;
