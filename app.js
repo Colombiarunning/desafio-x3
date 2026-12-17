@@ -13,7 +13,7 @@ const C=window.X3_CONFIG||{};
 const configured=C.supabaseUrl&&!/PEGA_AQUI/.test(C.supabaseUrl)&&C.supabaseAnonKey&&!/PEGA_AQUI/.test(C.supabaseAnonKey);
 const sb=configured&&window.supabase?window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey):null;
 
-const S={tab:location.hash==='#organizar'?'admin':'me',cfg:null,parts:[],runs:[],me:ls.get('x3-me',null),mine:{},offset:ls.get('x3-offset',0),admin:false,ad:null,urls:{},rankStage:'all',editStages:null,gpsMsg:'',regMode:'new',loaded:false,preview:{}};
+const S={live:{},livePos:[],tab:location.hash==='#organizar'?'admin':'me',cfg:null,parts:[],runs:[],me:ls.get('x3-me',null),mine:{},offset:ls.get('x3-offset',0),admin:false,ad:null,urls:{},rankStage:'all',editStages:null,gpsMsg:'',regMode:'new',loaded:false,preview:{}};
 let watch=null,track=[],lock=null,cgStage=null;
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -36,6 +36,7 @@ async function load(){
   try{
     const [c,p,r]=await Promise.all([sb.from('config').select('name,stages').eq('id',1).single(),sb.from('participants').select('id,name'),sb.from('runs').select('participant_id,stage,started_at,ended_at,dist_m,ok')]);
     if(c.error)throw c.error;S.cfg=c.data;S.parts=p.data||[];S.runs=r.data||[];
+    const lk=await sb.rpc('live_km');S.live={};(lk.data||[]).forEach(x=>S.live[x.participant_id]=x);
     if(S.me){const m=await sb.rpc('my_runs',{p_id:S.me.id,p_secret:S.me.secret});
       if(m.error){if(String(m.error.message).includes('no_autorizado')){S.me=null;ls.set('x3-me',null)}}
       else{S.mine={};(m.data||[]).forEach(x=>S.mine[x.stage]=x)}}
@@ -46,12 +47,35 @@ async function load(){
   soft();
 }
 async function loadAdmin(){const {data,error}=await sb.rpc('admin_list');if(error){S.admin=false;return}S.ad=data;
+  const lp=await sb.from('live_positions').select('*');S.livePos=lp.data||[];drawMap();
   const paths=(data.runs||[]).map(r=>r.photo).filter(p=>p&&!S.urls[p]);
   if(paths.length){const {data:u}=await sb.storage.from('fotos').createSignedUrls(paths,3600);(u||[]).forEach(x=>{if(x.signedUrl&&x.path)S.urls[x.path]=x.signedUrl})}}
 
 const live=()=>Object.keys(S.mine).find(k=>S.mine[k].started_at&&!S.mine[k].ended_at);
 function totals(pid,runs){let t=0,n=0;for(const s of stages()){const x=runs.find(r=>r.participant_id===pid&&r.stage===s.id);if(x&&x.ended_at){t+=ms(x);n++}}return{t,n}}
 const ranking=()=>S.parts.map(p=>({p,...totals(p.id,S.runs)})).sort((a,b)=>b.n-a.n||a.t-b.t);
+
+/* ---------- Mapa en vivo (organizador) ---------- */
+let map=null,layer=null,leafletP=null,fitted=false;
+function leaflet(){return leafletP||(leafletP=new Promise((ok,ko)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.append(l);const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';sc.onload=ok;sc.onerror=ko;document.head.append(sc)}))}
+const ago=t=>{const m=Math.round((Date.now()-Date.parse(t))/60000);return m<1?'ahora':m<60?'hace '+m+' min':'hace '+Math.floor(m/60)+' h'};
+async function drawMap(){
+  if($('live').hidden)return;
+  const P=S.ad?.participants||[],nm=id=>P.find(p=>p.id===id)?.name||'',stn=id=>stages().find(s=>s.id===id),L=S.livePos;
+  $('live-n').textContent=L.length?L.length+(L.length===1?' participante en carrera':' participantes en carrera'):'Nadie está corriendo en este momento';
+  $('live-list').innerHTML=L.map(x=>{const st=stn(x.stage),T=kmOf(st),d=(x.dist_m||0)/1000,old=Date.now()-Date.parse(x.updated_at)>120000;
+    return`<li><b>${esc(nm(x.participant_id))}</b> · ${esc(st?.name||'')} · <b>${d.toFixed(2)} km</b>${T?' · faltan '+Math.max(0,T-d).toFixed(2)+' km':''} <span class="note">${ago(x.updated_at)}${old?' (sin señal reciente)':''}</span></li>`}).join('');
+  try{await leaflet()}catch{$('map').textContent='No se pudo cargar el mapa.';return}
+  if(!map){map=L_.map('map');L_.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);layer=L_.layerGroup().addTo(map);map.setView([4.71,-74.07],10)}
+  setTimeout(()=>map.invalidateSize(),50);
+  layer.clearLayers();const pts=[];
+  L.forEach(x=>{const old=Date.now()-Date.parse(x.updated_at)>120000,ll=[x.lat,x.lng];pts.push(ll);
+    L_.circleMarker(ll,{radius:9,weight:3,color:'#fff',fillColor:old?'#888':'#d7301f',fillOpacity:1}).addTo(layer)
+      .bindTooltip(nm(x.participant_id)+' · '+((x.dist_m||0)/1000).toFixed(2)+' km',{permanent:true,direction:'top',offset:[0,-8]})});
+  if(pts.length&&!fitted){map.fitBounds(pts,{padding:[40,40],maxZoom:15});fitted=true}
+}
+const L_={map:(...a)=>window.L.map(...a),tileLayer:(...a)=>window.L.tileLayer(...a),layerGroup:()=>window.L.layerGroup(),circleMarker:(...a)=>window.L.circleMarker(...a)};
+document.addEventListener('click',e=>{if(e.target.id==='live-fit'&&map&&S.livePos.length){map.fitBounds(S.livePos.map(x=>[x.lat,x.lng]),{padding:[40,40],maxZoom:15})}});
 
 /* ---------- Vistas ---------- */
 function render(){
@@ -62,6 +86,7 @@ function render(){
   if(!sb){v.innerHTML='<div class="card"><h3>Falta configurar la conexión</h3><p class="desc">Pon la URL y la clave pública de Supabase en <code>config.js</code>.</p></div>';return}
   if(!S.loaded){v.innerHTML=`<div class="card">${S.err?esc(S.err)+' <button class="b" data-act="reload">Reintentar</button>':'Cargando el desafío…'}</div>`;return}
   v.innerHTML=S.tab==='rank'?rankView():S.tab==='admin'?adminView():meView();
+  $('live').hidden=!(S.tab==='admin'&&S.admin);if(!$('live').hidden)drawMap();
   tick();
 }
 function soft(){const a=document.activeElement;if(a&&a.matches('input:not([type=file]):not([type=checkbox]),textarea,select')&&$('view').contains(a)){clearTimeout(soft.t);soft.t=setTimeout(soft,1500);return}render()}
@@ -106,7 +131,7 @@ function rankView(){
   let body;
   if(k==='all'){const L=ranking();
     body=`<p class="note">Primero quien completa más etapas; a igual número, menor tiempo total.</p><table class="stack"><thead><tr><th>#</th><th>Participante</th>${st.map(s=>`<th>${esc(s.name)}</th>`).join('')}<th>Total</th></tr></thead><tbody>`+
-    L.map((x,i)=>`<tr class="${i===0&&x.n?'first':''}"><td class="pos">${i+1}</td><td>${esc(x.p.name)}</td>${st.map(s=>{const y=S.runs.find(r=>r.participant_id===x.p.id&&r.stage===s.id);return`<td>${y&&y.ended_at?fmt(ms(y)):y?'en curso':'—'}</td>`}).join('')}<td><b>${x.n?fmt(x.t):'—'}</b></td></tr>`).join('')+'</tbody></table>';}
+    L.map((x,i)=>`<tr class="${i===0&&x.n?'first':''}"><td class="pos">${i+1}</td><td>${esc(x.p.name)}</td>${st.map(s=>{const y=S.runs.find(r=>r.participant_id===x.p.id&&r.stage===s.id);const lv=S.live[x.p.id];return`<td>${y&&y.ended_at?fmt(ms(y)):y?'<span class="pill warn">en curso'+(lv&&lv.stage===s.id&&lv.dist_m?' · '+km(lv.dist_m):'')+'</span>':'—'}</td>`}).join('')}<td><b>${x.n?fmt(x.t):'—'}</b></td></tr>`).join('')+'</tbody></table>';}
   else{const L=S.runs.filter(r=>r.stage===k&&r.ended_at).sort((a,b)=>ms(a)-ms(b));const nm=id=>S.parts.find(p=>p.id===id)?.name||'';
     body=L.length?`<table><thead><tr><th>#</th><th>Participante</th><th>Tiempo</th></tr></thead><tbody>${L.map((y,i)=>`<tr class="${i?'':'first'}"><td class="pos">${i+1}</td><td>${esc(nm(y.participant_id))}</td><td><b>${fmt(ms(y))}</b></td></tr>`).join('')}</tbody></table>`:'<p class="note">Nadie ha completado esta etapa todavía.</p>';}
   return`<div class="card"><h2 class="big" style="font-size:34px;margin-bottom:8px">Clasificación</h2>${tabs}${body}</div>`;
@@ -143,12 +168,14 @@ function startGps(sid){
     if(p.coords.accuracy>50){if(e0)e0.textContent='Señal GPS débil (±'+Math.round(p.coords.accuracy)+' m). Si estás bajo techo, sal al aire libre.';return}
     const pt=[+p.coords.latitude.toFixed(6),+p.coords.longitude.toFixed(6)],last=track[track.length-1];
     if(!last||hav(last,pt)>8){track.push(pt);ls.set('x3t-'+sid,track)}
-    const e=$('gps-'+sid);if(e)e.textContent='GPS activo · precisión '+Math.round(p.coords.accuracy)+' m';updProg(sid)},
+    const e=$('gps-'+sid);if(e)e.textContent='GPS activo · precisión '+Math.round(p.coords.accuracy)+' m';updProg(sid);ping(sid,pt,p.coords.accuracy)},
   err=>{if(err.code!==1){const e=$('gps-'+sid);if(e&&!S.gpsMsg)e.textContent='Buscando señal GPS… si estás bajo techo, sal al aire libre.';return}
     S.gpsMsg='La ubicación está bloqueada en este celular. El tiempo sí se guarda, pero no los km.';S.gpsDenied=true;render()},
   {enableHighAccuracy:true,maximumAge:3000,timeout:20000});
 }
-function stopGps(){if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;keepAwake(false);let t=track;
+let lastPing=0;
+function ping(sid,pt,acc){if(!S.me||Date.now()-lastPing<8000)return;lastPing=Date.now();sb.rpc('ping',{...who(),p_stage:sid,p_lat:pt[0],p_lng:pt[1],p_acc:Math.round(acc),p_dist:Math.round(dist(track))}).then(r=>{if(r.error)console.warn(r.error)})}
+function stopGps(){lastPing=0;if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;keepAwake(false);let t=track;
   if(t.length>1500){const k=t.length/1500;t=Array.from({length:1500},(_,i)=>t[Math.floor(i*k)]).concat([t[t.length-1]])}return t}
 
 async function shrink(file){try{const bm=await createImageBitmap(file),k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.85))}catch{return file}}
@@ -214,5 +241,5 @@ async function checkAdmin(){const {data}=await sb.auth.getSession();if(!data?.se
 addEventListener('hashchange',()=>{if(location.hash==='#organizar'){S.tab='admin';render()}});
 
 render();
-if(sb){checkAdmin().then(load);setInterval(()=>{if(document.visibilityState==='visible')load()},20000)}
+if(sb){checkAdmin().then(load);setInterval(()=>{if(document.visibilityState==='visible'&&!(S.admin&&S.tab==='admin'))load()},20000);setInterval(()=>{if(document.visibilityState==='visible'&&S.admin&&S.tab==='admin')loadAdmin().then(()=>{S.loaded&&soft()})},10000)}
 }

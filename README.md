@@ -7,7 +7,8 @@ Página web para desafíos deportivos por etapas (Calera, Guadalupe y El Vino).
 - **Iniciar etapa** pone en marcha el cronómetro. Las horas de inicio y fin las registra el servidor, así que nadie puede alterar su tiempo desde el celular.
 - El GPS muestra en vivo los km recorridos y los que faltan.
 - **Detener y guardar** muestra "¡FELICITACIONES! CUMPLISTE LA ETAPA", con la opción de agregar una foto.
-- Hay clasificación general y por etapa. Públicamente solo se ven el nombre y el tiempo.
+- Hay clasificación general y por etapa. Públicamente solo se ven el nombre, el tiempo y los km en vivo de quien está corriendo.
+- **Mapa en vivo** en el panel del organizador: posición y km de todos los que tienen una etapa en curso. Se actualiza cada 10 segundos. Solo el organizador ve las ubicaciones.
 - El panel del organizador está en `/#organizar`. Ahí se configuran las etapas, se ven correo, cédula, fotos y rutas, se validan etapas y se descarga un CSV.
 
 ## Archivos
@@ -17,7 +18,8 @@ Página web para desafíos deportivos por etapas (Calera, Guadalupe y El Vino).
 | `index.html` | La página |
 | `app.js` | La lógica de la app |
 | `config.js` | La URL y la clave pública de Supabase |
-| `supabase/schema.sql` | Tablas, permisos, funciones y almacenamiento de fotos |
+| `supabase/schema.sql` | Tablas, permisos, funciones y almacenamiento de fotos (todo junto) |
+| `supabase/002_mapa_en_vivo.sql` | Solo el cambio del mapa en vivo, para proyectos ya creados |
 
 ## Puesta en marcha
 
