@@ -70,15 +70,18 @@ tr.first td{font-weight:700}
   <p id="sub">Elige la etapa habilitada, inicia el cronómetro y detenlo al terminar.</p>
   <nav>
     <button data-tab="me" aria-current="page">Mi desafío</button>
+    <button data-tab="pass">Pasaporte</button>
     <button data-tab="rank">Clasificación</button>
     <button data-tab="admin" id="tab-admin" hidden>Organizar</button>
   </nav>
 </div></header>
 <main class="wrap"><section class="card" id="live" hidden><div class="row" style="justify-content:space-between;margin:0 0 8px"><div><h2 class="big" style="font-size:32px">En vivo</h2><p class="note" id="live-n" style="margin:0"></p></div><button class="b" id="live-fit">Ver a todos</button></div><div id="map" style="height:min(60vh,460px);border-radius:12px;overflow:hidden;background:var(--line)"></div><ul id="live-list" style="padding-left:18px;margin:10px 0 0"></ul><p class="note">Se actualiza cada 10 segundos. Si un celular se bloquea, deja de enviar su posición y aparece en gris.</p></section><div id="view"><div class="card">Cargando el desafío…</div></div></main>
-<div class="modal" id="modal" hidden><div class="congrats" role="dialog" aria-modal="true" aria-labelledby="cg-t"><h2 id="cg-t">¡FELICITACIONES!</h2><p style="font-size:20px;font-weight:600">CUMPLISTE LA ETAPA</p><p id="cg-stage" style="font:800 28px 'Barlow Condensed',sans-serif"></p><div class="total" id="cg-time"></div><p class="note" style="color:#fff">Si quieres, agrega una foto de recuerdo o de prueba.</p><div class="row" style="justify-content:center"><label class="b w"><input class="sr" type="file" accept="image/*" capture="environment" id="cg-file">Agregar foto</label><button class="b" id="cg-close">Cerrar</button></div></div></div>
+<div class="modal" id="modal" hidden><div class="congrats" role="dialog" aria-modal="true" aria-labelledby="cg-t"><h2 id="cg-t">¡FELICITACIONES!</h2><p style="font-size:20px;font-weight:600">CUMPLISTE LA ETAPA</p><p id="cg-stage" style="font:800 28px 'Barlow Condensed',sans-serif"></p><div class="total" id="cg-time"></div><p class="note" style="color:#fff">Si quieres, agrega una foto de recuerdo o de prueba.</p><div class="row" style="justify-content:center"><label class="b w"><input class="sr" type="file" accept="image/*" capture="environment" id="cg-file">Agregar foto</label><button class="b w" id="cg-story" data-g="story">Historia para Instagram</button><button class="b" id="cg-close">Cerrar</button></div><p class="note" style="color:#fff">Tu pieza de la medalla virtual y tus puntos se activan cuando el organizador valide la etapa.</p></div></div>
 <div class="toast" id="toast" role="status"></div>
+<link rel="stylesheet" href="gam.css?v=1">
 <script src="config.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
-<script src="app.js?v=3"></script>
+<script src="gam.js?v=1"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
