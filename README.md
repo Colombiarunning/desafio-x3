@@ -9,6 +9,8 @@ Página web para desafíos deportivos por etapas (Calera, Guadalupe y El Vino).
 - **Detener y guardar** muestra "¡FELICITACIONES! CUMPLISTE LA ETAPA", con la opción de agregar una foto.
 - Hay clasificación general y por etapa. Públicamente solo se ven el nombre, el tiempo y los km en vivo de quien está corriendo.
 - **Mapa en vivo** en el panel del organizador: posición y km de todos los que tienen una etapa en curso. Se actualiza cada 10 segundos. Solo el organizador ve las ubicaciones.
+- **Pasaporte X3** (`/#pasaporte`): puntos por temporada, medalla virtual por piezas, catálogo de premios con stock, canje 100% puntos o puntos + dinero, códigos de check-in e historias para Instagram/WhatsApp con la foto del corredor.
+- **Publicidad**: banners de patrocinadores en Mi desafío, Clasificación y Pasaporte, y logo de patrocinador en las historias, con conteo de vistas y clics.
 - El panel del organizador está en `/#organizar`. Ahí se configuran las etapas, se ven correo, cédula, fotos y rutas, se validan etapas y se descarga un CSV.
 
 ## Archivos
@@ -20,6 +22,16 @@ Página web para desafíos deportivos por etapas (Calera, Guadalupe y El Vino).
 | `config.js` | La URL y la clave pública de Supabase |
 | `supabase/schema.sql` | Tablas, permisos, funciones y almacenamiento de fotos (todo junto) |
 | `supabase/002_mapa_en_vivo.sql` | Solo el cambio del mapa en vivo, para proyectos ya creados |
+| `supabase/003_gamificacion.sql` | Puntos, medalla virtual, premios, canjes, check-in y publicidad. Ejecútalo después de `schema.sql` |
+| `gam.js`, `gam.css` | Pantallas del pasaporte, la medalla, el catálogo, las historias y el panel de premios |
+
+## Puntos y medalla virtual
+
+- Los puntos se suman solos cuando el organizador **valida** una etapa: +100 y una pieza de la medalla. Con todas las etapas validadas: +200 de bono y la medalla dorada Finisher.
+- Bonos extra desde el panel o con un código de check-in: salida grupal +30, evidencia/checkpoint +20. Cada bono se gana una sola vez por etapa.
+- Los puntos son de la temporada activa. Al pasar la fecha "Redimir hasta", o al tocar "Cerrar temporada", el saldo sin usar expira.
+- Cada premio tiene stock; el descuento es atómico en la base de datos y el botón se bloquea en 0.
+- Copago: el corredor usa puntos como descuento (1 punto = $100 por defecto) y queda "pendiente de pago". El organizador lo marca como pagado. Si no paga en 48 h, se cancela solo y devuelve stock y puntos. Aún no hay pasarela de pago conectada.
 
 ## Puesta en marcha
 

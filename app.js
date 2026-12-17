@@ -6,14 +6,14 @@ const fmt=ms=>{if(ms==null||isNaN(ms))return'—';ms=Math.max(0,ms);const s=Math
 const km=m=>m?(m/1000).toFixed(2)+' km':'';
 const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const ERR={etapa_bloqueada:'Esta etapa todavía está bloqueada.',etapa_ya_cumplida:'Ya cumpliste esta etapa.',otra_etapa_en_curso:'Tienes otra etapa en curso. Termínala primero.',no_autorizado:'Tu sesión no es válida. Recupera tu inscripción con tu cédula y correo.',cedula_ya_inscrita:'Esa cédula ya está inscrita. Usa "Ya me inscribí" para entrar.',correo_invalido:'Revisa el correo.',nombre_invalido:'Escribe tu nombre completo.',falta_autorizacion:'Debes aceptar el tratamiento de datos.',no_encontrado:'No encontramos una inscripción con esa cédula y correo.',etapa_no_iniciada:'La etapa no estaba iniciada.'};
+const ERR={etapa_bloqueada:'Esta etapa todavía está bloqueada.',etapa_ya_cumplida:'Ya cumpliste esta etapa.',otra_etapa_en_curso:'Tienes otra etapa en curso. Termínala primero.',no_autorizado:'Tu sesión no es válida. Recupera tu inscripción con tu cédula y correo.',cedula_ya_inscrita:'Esa cédula ya está inscrita. Usa "Ya me inscribí" para entrar.',correo_invalido:'Revisa el correo.',nombre_invalido:'Escribe tu nombre completo.',falta_autorizacion:'Debes aceptar el tratamiento de datos.',no_encontrado:'No encontramos una inscripción con esa cédula y correo.',etapa_no_iniciada:'La etapa no estaba iniciada.',agotado:'Este premio se agotó.',saldo_insuficiente:'No te alcanzan los puntos.',canje_cerrado:'El canje de puntos está cerrado para esta temporada.',limite_por_persona:'Ya canjeaste este premio el máximo de veces.',premio_no_existe:'Este premio ya no está disponible.',codigo_invalido:'Ese código no existe o ya venció.',codigo_ya_usado:'Ya usaste un código de este tipo para esta etapa.',bono_ya_asignado:'Ese corredor ya tiene este bono en esta etapa.',bono_invalido:'Revisa el tipo de bono y los puntos.',modalidad_invalida:'Ese premio no admite esa forma de canje.'};
 const errMsg=e=>{const m=String(e?.message||e||'');for(const k in ERR)if(m.includes(k))return ERR[k];if(/fetch|network/i.test(m))return'Sin conexión. Revisa tu internet e inténtalo de nuevo.';return'Algo falló. Inténtalo de nuevo.'};
 
 const C=window.X3_CONFIG||{};
 const configured=C.supabaseUrl&&!/PEGA_AQUI/.test(C.supabaseUrl)&&C.supabaseAnonKey&&!/PEGA_AQUI/.test(C.supabaseAnonKey);
 const sb=configured&&window.supabase?window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey):null;
 
-const S={live:{},livePos:[],tab:location.hash==='#organizar'?'admin':'me',cfg:null,parts:[],runs:[],me:ls.get('x3-me',null),mine:{},offset:ls.get('x3-offset',0),admin:false,ad:null,urls:{},rankStage:'all',editStages:null,gpsMsg:'',regMode:'new',loaded:false,preview:{}};
+const S={live:{},livePos:[],tab:location.hash==='#organizar'?'admin':location.hash==='#pasaporte'?'pass':'me',cfg:null,parts:[],runs:[],me:ls.get('x3-me',null),mine:{},offset:ls.get('x3-offset',0),admin:false,ad:null,urls:{},rankStage:'all',editStages:null,gpsMsg:'',regMode:'new',loaded:false,preview:{}};
 let watch=null,track=[],lock=null,cgStage=null;
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -41,12 +41,13 @@ async function load(){
       if(m.error){if(String(m.error.message).includes('no_autorizado')){S.me=null;ls.set('x3-me',null)}}
       else{S.mine={};(m.data||[]).forEach(x=>S.mine[x.stage]=x)}}
     if(S.admin)await loadAdmin();
+    if(window.X3G)await window.X3G.load();
     S.loaded=true;S.err='';
   }catch(e){console.error(e);S.err=errMsg(e)}
   const lv=live();if(lv&&watch==null)startGps(lv);
   soft();
 }
-async function loadAdmin(){const {data,error}=await sb.rpc('admin_list');if(error){S.admin=false;return}S.ad=data;
+async function loadAdmin(){const {data,error}=await sb.rpc('admin_list');if(error){S.admin=false;return}S.ad=data;if(window.X3G)await window.X3G.loadAdmin();
   const lp=await sb.from('live_positions').select('*');S.livePos=lp.data||[];drawMap();
   const paths=(data.runs||[]).map(r=>r.photo).filter(p=>p&&!S.urls[p]);
   if(paths.length){const {data:u}=await sb.storage.from('fotos').createSignedUrls(paths,3600);(u||[]).forEach(x=>{if(x.signedUrl&&x.path)S.urls[x.path]=x.signedUrl})}}
@@ -85,7 +86,8 @@ function render(){
   const v=$('view');
   if(!sb){v.innerHTML='<div class="card"><h3>Falta configurar la conexión</h3><p class="desc">Pon la URL y la clave pública de Supabase en <code>config.js</code>.</p></div>';return}
   if(!S.loaded){v.innerHTML=`<div class="card">${S.err?esc(S.err)+' <button class="b" data-act="reload">Reintentar</button>':'Cargando el desafío…'}</div>`;return}
-  v.innerHTML=S.tab==='rank'?rankView():S.tab==='admin'?adminView():meView();
+  const G=window.X3G;
+  v.innerHTML=S.tab==='rank'?rankView()+(G?G.ads('clasificacion'):''):S.tab==='pass'&&G?G.view():S.tab==='admin'?adminView()+(S.admin&&G?G.adminView():''):meView();
   $('live').hidden=!(S.tab==='admin'&&S.admin);if(!$('live').hidden)drawMap();
   tick();
 }
@@ -111,12 +113,13 @@ function meView(){
     <div class="row"><button class="b go" type="submit">Inscribirme</button></div></form></div>`;
   }
   const {t,n}=totals(S.me.id,Object.values(S.mine)),lv=live();
-  return`<div class="hero"><div><div class="big">${esc(S.me.name)}</div><div class="note">${n} de ${stages().length} etapas completadas</div></div><div style="text-align:end"><div class="note">Tiempo total</div><div class="total">${fmt(t)}</div></div></div>`+
+  const G=window.X3G;
+  return`<div class="hero"><div><div class="big">${esc(S.me.name)}</div><div class="note">${n} de ${stages().length} etapas completadas</div></div><div style="text-align:end"><div class="note">Tiempo total</div><div class="total">${fmt(t)}</div></div></div>`+(G?G.widget()+G.ads('inicio'):'')+
   stages().map((s,i)=>{const r=S.mine[s.id]||{},running=r.started_at&&!r.ended_at,done=!!r.ended_at,open=isOpen(s);
     let body='';
     if(running)body=`<div class="clock" data-start="${Date.parse(r.started_at)}">0:00</div>${progHtml(s)}<p class="note" id="gps-${esc(s.id)}">${S.gpsMsg?esc(S.gpsMsg):'Buscando señal GPS…'}</p>${S.gpsDenied?GPS_HELP:''}<p class="note" id="live-ok-${esc(s.id)}"></p><p class="note">Mantén la pantalla encendida y esta página abierta para que la ruta quede completa.</p><div class="row"><button class="b stop" data-act="end" data-s="${esc(s.id)}">Detener y guardar</button><button class="b" data-act="cancel" data-s="${esc(s.id)}">Cancelar</button></div>`;
     else if(done){const pv=S.preview[s.id];body=`<div class="row"><span class="total">${fmt(ms(r))}</span><span class="pill ok">Cumplida</span>${r.dist_m?`<span class="pill">${km(r.dist_m)}</span>`:''}${r.ok?'<span class="pill ok">Validada</span>':''}</div>
-      <div class="row">${pv?`<img class="thumb" src="${pv}" alt="Tu foto">`:''}${routeSvg(r.track)}${r.photo?'<span class="note">Foto enviada.</span>':''}
+      <div class="row">${pv?`<img class="thumb" src="${pv}" alt="Tu foto">`:''}${routeSvg(r.track)}${r.photo?'<span class="note">Foto enviada.</span>':''}<button class="b" data-g="story" data-s="${esc(s.id)}">Historia para Instagram</button>
       <label class="b"><input class="sr" type="file" accept="image/*" capture="environment" data-s="${esc(s.id)}">${r.photo?'Cambiar foto':'Agregar foto (opcional)'}</label></div>`}
     else if(!open)body=`<div class="row"><span class="pill">Bloqueada</span><span class="note">${s.date?'Se habilita el '+esc(fdate(s.date)):'Aún no está habilitada'}</span></div>`;
     else body=`<div class="row"><button class="b go" data-act="start" data-s="${esc(s.id)}" ${lv?'disabled':''}>Iniciar etapa</button>${lv?'<span class="note">Termina la etapa en curso primero.</span>':''}</div>`;
@@ -180,7 +183,7 @@ function stopGps(){lastPing=0;if(watch!=null)navigator.geolocation.clearWatch(wa
 
 async function shrink(file){try{const bm=await createImageBitmap(file),k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.85))}catch{return file}}
 
-function congrats(sid,t){cgStage=sid;$('cg-stage').textContent=stages().find(s=>s.id===sid)?.name||'';$('cg-time').textContent=fmt(t);$('modal').hidden=false;$('cg-close').focus()}
+function congrats(sid,t){cgStage=sid;$('cg-story').dataset.s=sid;$('cg-stage').textContent=stages().find(s=>s.id===sid)?.name||'';$('cg-time').textContent=fmt(t);$('modal').hidden=false;$('cg-close').focus()}
 $('cg-close').addEventListener('click',()=>{$('modal').hidden=true});
 
 /* ---------- Acciones ---------- */
@@ -191,7 +194,7 @@ function syncEdit(){document.querySelectorAll('[data-k]').forEach(i=>{const s=S.
 document.addEventListener('click',async e=>{
   const rb=e.target.closest('button[data-rank]');if(rb){S.rankStage=rb.dataset.rank;render();return}
   const gb=e.target.closest('button[data-reg]');if(gb){S.regMode=gb.dataset.reg;render();return}
-  const tb=e.target.closest('nav button');if(tb){S.tab=tb.dataset.tab;if(S.tab==='admin')S.editStages=null;history.replaceState(null,'',S.tab==='admin'?'#organizar':location.pathname);render();if(S.tab!=='admin')load();return}
+  const tb=e.target.closest('nav button');if(tb){S.tab=tb.dataset.tab;if(S.tab==='admin')S.editStages=null;history.replaceState(null,'',S.tab==='admin'?'#organizar':S.tab==='pass'?'#pasaporte':location.pathname);render();if(S.tab!=='admin')load();return}
   const b=e.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act,sid=b.dataset.s;
   b.disabled=true;
   try{
@@ -238,8 +241,9 @@ document.addEventListener('change',async e=>{const i=e.target;if(!i.matches('inp
   i.value=''});
 
 async function checkAdmin(){const {data}=await sb.auth.getSession();if(!data?.session){S.admin=false;return}const r=await sb.rpc('is_admin');S.admin=r.data===true;if(S.admin){await loadAdmin();$('tab-admin').hidden=false}}
-addEventListener('hashchange',()=>{if(location.hash==='#organizar'){S.tab='admin';render()}});
+addEventListener('hashchange',()=>{if(location.hash==='#organizar'){S.tab='admin';render()}else if(location.hash==='#pasaporte'){S.tab='pass';render()}});
 
+window.X3={S,sb,fmt,toast,rpc,who,stages,ms,kmOf,render,errMsg,load};
 render();
 if(sb){checkAdmin().then(load);setInterval(()=>{if(document.visibilityState==='visible'&&!(S.admin&&S.tab==='admin'))load()},20000);setInterval(()=>{if(document.visibilityState==='visible'&&S.admin&&S.tab==='admin')loadAdmin().then(()=>{S.loaded&&soft()})},10000)}
 }
