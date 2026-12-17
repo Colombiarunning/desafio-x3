@@ -89,7 +89,7 @@ function meView(){
   return`<div class="hero"><div><div class="big">${esc(S.me.name)}</div><div class="note">${n} de ${stages().length} etapas completadas</div></div><div style="text-align:end"><div class="note">Tiempo total</div><div class="total">${fmt(t)}</div></div></div>`+
   stages().map((s,i)=>{const r=S.mine[s.id]||{},running=r.started_at&&!r.ended_at,done=!!r.ended_at,open=isOpen(s);
     let body='';
-    if(running)body=`<div class="clock" data-start="${Date.parse(r.started_at)}">0:00</div>${progHtml(s)}<p class="note" id="gps-${esc(s.id)}">${S.gpsMsg?esc(S.gpsMsg):'Buscando señal GPS…'}</p><p class="note">Mantén la pantalla encendida y esta página abierta para que la ruta quede completa.</p><div class="row"><button class="b stop" data-act="end" data-s="${esc(s.id)}">Detener y guardar</button><button class="b" data-act="cancel" data-s="${esc(s.id)}">Cancelar</button></div>`;
+    if(running)body=`<div class="clock" data-start="${Date.parse(r.started_at)}">0:00</div>${progHtml(s)}<p class="note" id="gps-${esc(s.id)}">${S.gpsMsg?esc(S.gpsMsg):'Buscando señal GPS…'}</p>${S.gpsDenied?GPS_HELP:''}<p class="note">Mantén la pantalla encendida y esta página abierta para que la ruta quede completa.</p><div class="row"><button class="b stop" data-act="end" data-s="${esc(s.id)}">Detener y guardar</button><button class="b" data-act="cancel" data-s="${esc(s.id)}">Cancelar</button></div>`;
     else if(done){const pv=S.preview[s.id];body=`<div class="row"><span class="total">${fmt(ms(r))}</span><span class="pill ok">Cumplida</span>${r.dist_m?`<span class="pill">${km(r.dist_m)}</span>`:''}${r.ok?'<span class="pill ok">Validada</span>':''}</div>
       <div class="row">${pv?`<img class="thumb" src="${pv}" alt="Tu foto">`:''}${routeSvg(r.track)}${r.photo?'<span class="note">Foto enviada.</span>':''}
       <label class="b"><input class="sr" type="file" accept="image/*" capture="environment" data-s="${esc(s.id)}">${r.photo?'Cambiar foto':'Agregar foto (opcional)'}</label></div>`}
@@ -134,16 +134,19 @@ setInterval(tick,250);
 /* ---------- GPS ---------- */
 async function keepAwake(on){try{if(on&&'wakeLock'in navigator&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}if(!on&&lock){await lock.release();lock=null}}catch{}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&live())keepAwake(true)});
+const GPS_HELP=`<details class="card" style="padding:12px;margin:8px 0" open><summary><b>Cómo activar la ubicación</b></summary><p class="note"><b>iPhone:</b> Ajustes, Privacidad y seguridad, Localización: debe estar activada. Ahí mismo entra a <b>Safari</b> (o "Sitios web de Safari") y elige <b>Mientras se usa la app</b> con <b>Ubicación exacta</b> activada. Luego en Safari toca <b>aA</b> en la barra de dirección, Ajustes del sitio web, Ubicación: <b>Preguntar</b> o <b>Permitir</b>.</p><p class="note"><b>Android (Chrome):</b> toca el candado junto a la dirección, Permisos, Ubicación: <b>Permitir</b>. Revisa también que la ubicación del celular esté encendida.</p><p class="note">Después recarga esta página: tu etapa sigue corriendo.</p></details>`;
 function startGps(sid){
-  track=ls.get('x3t-'+sid,[]);S.gpsMsg='';keepAwake(true);
+  track=ls.get('x3t-'+sid,[]);S.gpsMsg='';S.gpsDenied=false;keepAwake(true);
   if(!navigator.geolocation){S.gpsMsg='Este celular no tiene GPS disponible. El tiempo sí se guarda.';return}
   watch=navigator.geolocation.watchPosition(p=>{
-    if(p.coords.accuracy>50)return;
+    const e0=$('gps-'+sid);
+    if(p.coords.accuracy>50){if(e0)e0.textContent='Señal GPS débil (±'+Math.round(p.coords.accuracy)+' m). Si estás bajo techo, sal al aire libre.';return}
     const pt=[+p.coords.latitude.toFixed(6),+p.coords.longitude.toFixed(6)],last=track[track.length-1];
     if(!last||hav(last,pt)>8){track.push(pt);ls.set('x3t-'+sid,track)}
     const e=$('gps-'+sid);if(e)e.textContent='GPS activo · precisión '+Math.round(p.coords.accuracy)+' m';updProg(sid)},
-  err=>{S.gpsMsg=err.code===1?'Sin permiso de ubicación: actívalo en tu navegador para ver los km. El tiempo sí se guarda.':'Sin señal GPS por ahora. El tiempo sí se guarda.';const e=$('gps-'+sid);if(e)e.textContent=S.gpsMsg;if(err.code===1){const pb=$('prog-'+sid);if(pb)pb.hidden=true}},
-  {enableHighAccuracy:true,maximumAge:3000,timeout:30000});
+  err=>{if(err.code!==1){const e=$('gps-'+sid);if(e&&!S.gpsMsg)e.textContent='Buscando señal GPS… si estás bajo techo, sal al aire libre.';return}
+    S.gpsMsg='La ubicación está bloqueada en este celular. El tiempo sí se guarda, pero no los km.';S.gpsDenied=true;render()},
+  {enableHighAccuracy:true,maximumAge:3000,timeout:20000});
 }
 function stopGps(){if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;keepAwake(false);let t=track;
   if(t.length>1500){const k=t.length/1500;t=Array.from({length:1500},(_,i)=>t[Math.floor(i*k)]).concat([t[t.length-1]])}return t}
@@ -166,7 +169,9 @@ document.addEventListener('click',async e=>{
   b.disabled=true;
   try{
     if(a==='reload'){S.err='';render();await load()}
-    else if(a==='start'){const t0=Date.now(),st=await rpc('start_stage',{...who(),p_stage:sid}),t1=Date.now();S.offset=Date.parse(st)-(t0+t1)/2;if(Math.abs(S.offset)<1500||t1-t0>8000)S.offset=0;ls.set('x3-offset',S.offset);ls.set('x3t-'+sid,null);S.mine[sid]={stage:sid,started_at:st};startGps(sid);render();toast('¡Etapa iniciada!')}
+    else if(a==='start'){ls.set('x3t-'+sid,null);startGps(sid);/* el permiso de ubicación se pide aquí, dentro del toque, como exige Safari */
+      let st;try{const t0=Date.now();st=await rpc('start_stage',{...who(),p_stage:sid});const t1=Date.now();S.offset=Date.parse(st)-(t0+t1)/2;if(Math.abs(S.offset)<1500||t1-t0>8000)S.offset=0;ls.set('x3-offset',S.offset)}catch(er){stopGps();throw er}
+      S.mine[sid]={stage:sid,started_at:st};render();toast('¡Etapa iniciada!')}
     else if(a==='end'){const t=stopGps(),d=Math.round(dist(t)),r=await rpc('finish_stage',{...who(),p_stage:sid,p_dist:d,p_track:t});ls.set('x3t-'+sid,null);S.mine[sid]={...S.mine[sid],...r,dist_m:d,track:t};render();congrats(sid,ms(S.mine[sid]));load()}
     else if(a==='cancel'){stopGps();ls.set('x3t-'+sid,null);await rpc('cancel_stage',{...who(),p_stage:sid});delete S.mine[sid];render();toast('Etapa cancelada')}
     else if(a==='logout'){if(live()){toast('Termina o cancela la etapa en curso antes de salir.');b.disabled=false;return}S.me=null;S.mine={};ls.set('x3-me',null);render()}
