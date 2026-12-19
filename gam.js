@@ -278,8 +278,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-g]')
   const T=async q=>{const r=await q;if(r.error)throw r.error;return r.data};
   if(b.tagName==='BUTTON')b.disabled=true;
   try{
-    if(g==='go-pass'){S.tab='pass';history.replaceState(null,'','#pasaporte');render();window.scrollTo(0,0)}
-    else if(g==='go-me'){S.tab='me';history.replaceState(null,'',location.pathname);render()}
+    if(g==='go-pass'){X().go('pass',X().passEv()?.id)}
+    else if(g==='go-me'){X().go('me',X().passEv()?.id)}
     else if(g==='filtro'){G.filtro=v;render()}
     else if(g==='canje')canjeModal(+id);
     else if(g==='canje-ok'){const mod=document.querySelector('input[name=g-mod]:checked')?.value||'puntos';
