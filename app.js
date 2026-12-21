@@ -66,7 +66,7 @@ async function load(){
       else{S.mine={};(m.data||[]).forEach(x=>S.mine[x.stage]=x);const c=await sb.rpc('mi_cuenta',{p_id:S.me.id,p_secret:S.me.secret});if(!c.error&&c.data)S.hasPass=!!c.data.has_pass}}
     if(S.admin)await loadAdmin();
     if(window.X3G)await window.X3G.load();
-    S.loaded=true;S.err='';
+    S.loaded=true;S.err='';setTimeout(autoCheck,0);
   }catch(e){console.error(e);S.err=errMsg(e)}
   const lv=live();if(lv&&watch==null)startGps(lv);
   soft();
@@ -295,7 +295,7 @@ function wompiJs(){
     const t=setTimeout(()=>ko(new Error('wompi_no_carga')),12000);sc.onload=()=>{clearTimeout(t);window.WidgetCheckout?ok():ko(new Error('wompi_no_carga'))};sc.onerror=()=>{clearTimeout(t);ko(new Error('wompi_no_carga'))};document.head.append(sc)})}
 function wompiCustomer(f){const cel=String(f.customer.cel||'').replace(/^\+?57/,'');
   return{email:f.customer.email,fullName:f.customer.name,...(cel?{phoneNumber:cel,phoneNumberPrefix:'+57'}:{}),...(f.customer.ced?{legalId:f.customer.ced,legalIdType:'CC'}:{})}}
-const retUrl=ev=>location.origin+location.pathname+'?ev='+encodeURIComponent(ev)+'#'+ev;
+const retUrl=ev=>location.origin+location.pathname+'?ev='+encodeURIComponent(ev);  // sin #: Wompi agrega &id=... al final
 // Respaldo: pagar en la página de Wompi (sale de la página y vuelve sola al terminar)
 async function pagarFuera(ev){const f=await fx({accion:'firmar',...who(),p_event:ev}),c=wompiCustomer(f);
   const q=new URLSearchParams({'public-key':f.publicKey,currency:f.currency,'amount-in-cents':String(f.amountInCents),reference:f.reference,'signature:integrity':f.integrity,'redirect-url':retUrl(ev),
@@ -318,7 +318,7 @@ async function esperarPago(ev,txId,status){
     try{st=await fx({accion:'verificar',...who(),p_event:ev,tx_id:txId||undefined})}catch(e){console.warn(e)}
     if(st?.pagada)break;
     const e=st?.ultimo?.estado;if(e&&['DECLINED','ERROR','VOIDED'].includes(e)&&(!status||status!=='APPROVED'))break;
-    if(!txId&&i>=1)break;
+    if(!txId&&i>=3)break;
     await new Promise(r=>setTimeout(r,3000));
   }
   S.pay[ev]={waiting:false,estado:st?.pagada?'APPROVED':st?.ultimo?.estado||status||null};
@@ -328,8 +328,12 @@ async function esperarPago(ev,txId,status){
   else render();
 }
 // Si Wompi devolvió a la página (PSE, etc.), revisar el pago
-{const q=new URLSearchParams(location.search);if(q.get('id')&&q.get('ev')){const ev=q.get('ev'),tx=q.get('id');history.replaceState(null,'',location.pathname+location.hash);
-  setTimeout(()=>{if(S.me)esperarPago(ev,tx)},800)}}
+{const q=new URLSearchParams(location.search),hq=new URLSearchParams((location.hash.split('&').slice(1)).join('&'));
+  const ev=q.get('ev')||(location.hash.match(/^#([a-z0-9-]+)/)||[])[1],tx=q.get('id')||hq.get('id');
+  if(q.get('ev')||hq.get('id')){history.replaceState(null,'',location.pathname+(ev?'#'+ev:''));
+    if(ev)setTimeout(()=>{if(S.me)esperarPago(ev,tx||null)},800)}}
+// Al entrar a un evento con pago pendiente, revisar una vez si Wompi ya lo aprobó
+function autoCheck(){const E=cur();if(!S.me||!E||!precio(E)||joined(S.me.id,E.id)||!inscrito(S.me.id,E.id))return;S.autoChk=S.autoChk||{};if(S.autoChk[E.id]||S.pay[E.id]?.waiting)return;S.autoChk[E.id]=1;esperarPago(E.id,null)}
 
 /* ---------- Acciones ---------- */
 const rpc=async(fn,args)=>{const {data,error}=await sb.rpc(fn,args);if(error)throw error;return data};

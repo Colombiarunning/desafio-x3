@@ -79,8 +79,21 @@ export function makeHandler(rpc: Rpc, rawEnv: Env, fetchFn: typeof fetch = fetch
           if (r.ok) { const t = await r.json(); if (t?.data) await rpc("pago_registrar", { p_tx: t.data }); }
         } catch (_) { /* si falla, se espera el evento de Wompi */ }
       }
-      const { data, error } = await rpc("pago_estado", { p_id: body.p_id, p_secret: body.p_secret, p_event: body.p_event });
+      let { data, error } = await rpc("pago_estado", { p_id: body.p_id, p_secret: body.p_secret, p_event: body.p_event });
       if (error) return json({ error: errCode(error) }, 400);
+      // Sin id de transacción (la persona cerró la ventana o volvió más tarde): buscar por referencia
+      const ref = data?.ultimo?.reference;
+      if (priv && !data?.pagada && typeof ref === "string" && /^[A-Za-z0-9_-]{4,80}$/.test(ref)) {
+        try {
+          const r = await fetchFn(`${API}/transactions?reference=${encodeURIComponent(ref)}`, { headers: { Authorization: `Bearer ${priv}` } });
+          if (r.ok) {
+            const t = await r.json();
+            for (const tx of Array.isArray(t?.data) ? t.data : []) await rpc("pago_registrar", { p_tx: tx });
+            ({ data, error } = await rpc("pago_estado", { p_id: body.p_id, p_secret: body.p_secret, p_event: body.p_event }));
+            if (error) return json({ error: errCode(error) }, 400);
+          }
+        } catch (_) { /* se espera el evento de Wompi */ }
+      }
       return json(data);
     }
 
