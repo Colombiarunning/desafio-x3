@@ -368,6 +368,8 @@ function stopGps(){lastPing=0;if(watch!=null)navigator.geolocation.clearWatch(wa
 
 async function shrink(file){try{const bm=await createImageBitmap(file),k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.85))}catch{return file}}
 
+// Copia de la medalla con fondo blanco para el correo: muchos programas de correo pintan de negro la transparencia
+async function medalMail(file){const bm=await createImageBitmap(file),k=Math.min(1,480/bm.width),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);return new Promise((r,ko)=>c.toBlob(b=>b?r(b):ko(new Error('imagen')),'image/jpeg',.88))}
 function congrats(sid,t){cgStage=sid;$('cg-story').dataset.s=sid;$('cg-stage').textContent=allStages().find(s=>s.id===sid)?.name||'';
   const E=evOfStage(sid),full=E&&(E.stages||[]).every(s=>S.mine[s.id]?.ended_at);$('cg-medal').hidden=!(full&&E.medal_url);if(full&&E.medal_url)$('cg-medal').src=E.medal_url;
   $('cg-story').hidden=!E?.pasaporte;$('cg-pts').hidden=!E?.pasaporte;
@@ -541,6 +543,7 @@ document.addEventListener('submit',async e=>{
 document.addEventListener('change',async e=>{if(e.target.id!=='cfg-medal'||!e.target.files[0])return;const i=e.target;toast('Subiendo imagen…');
   try{const f=i.files[0],ext=(f.type.split('/')[1]||'png').replace('jpeg','jpg'),path='medallas/'+S.adEv+'-'+Date.now()+'.'+ext;
     const up=await sb.storage.from('publico').upload(path,f,{contentType:f.type,upsert:true});if(up.error)throw up.error;
+    try{await sb.storage.from('publico').upload(path.replace(/\.\w+$/,'-correo.jpg'),await medalMail(f),{contentType:'image/jpeg',upsert:true})}catch(er){console.warn(er)}
     const url=sb.storage.from('publico').getPublicUrl(path).data.publicUrl;const {error}=await sb.from('events').update({medal_url:url}).eq('id',S.adEv);if(error)throw error;
     await load();toast('Medalla actualizada')}catch(err){console.error(err);toast('No se pudo subir la imagen.')}
   i.value=''});
