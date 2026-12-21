@@ -6,14 +6,14 @@ const fmt=ms=>{if(ms==null||isNaN(ms))return'—';ms=Math.max(0,ms);const s=Math
 const km=m=>m?(m/1000).toFixed(2)+' km':'';
 const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const ERR={etapa_bloqueada:'Esta etapa todavía está bloqueada.',etapa_ya_cumplida:'Ya cumpliste esta etapa.',otra_etapa_en_curso:'Tienes otra etapa en curso. Termínala primero.',no_autorizado:'Tu sesión no es válida. Recupera tu inscripción con tu cédula y correo.',cedula_ya_inscrita:'Esa cédula ya está inscrita. Usa "Ya me inscribí" para entrar.',correo_invalido:'Revisa el correo.',contrasena_corta:'La contraseña debe tener al menos 6 caracteres.',credenciales_invalidas:'Cédula o contraseña incorrecta.',cuenta_bloqueada:'Demasiados intentos. Espera 15 minutos e inténtalo de nuevo.',sin_contrasena:'Esta cuenta aún no tiene contraseña. Usa "Entra con cédula y correo" para crearla.',usa_contrasena:'Esta cuenta ya tiene contraseña. Entra con tu cédula y contraseña.',celular_invalido:'Revisa el celular: solo números, entre 7 y 15 dígitos.',nombre_invalido:'Escribe tu nombre completo.',falta_autorizacion:'Debes aceptar el tratamiento de datos.',no_encontrado:'No encontramos una inscripción con esa cédula y correo.',etapa_no_iniciada:'La etapa no estaba iniciada.',agotado:'Este premio se agotó.',saldo_insuficiente:'No te alcanzan los puntos.',canje_cerrado:'El canje de puntos está cerrado para esta temporada.',limite_por_persona:'Ya canjeaste este premio el máximo de veces.',premio_no_existe:'Este premio ya no está disponible.',codigo_invalido:'Ese código no existe o ya venció.',codigo_ya_usado:'Ya usaste un código de este tipo para esta etapa.',bono_ya_asignado:'Ese corredor ya tiene este bono en esta etapa.',bono_invalido:'Revisa el tipo de bono y los puntos.',modalidad_invalida:'Ese premio no admite esa forma de canje.',evento_no_existe:'Este evento ya no está disponible.',etapa_repetida:'Hay dos etapas con el mismo código. Recarga la página e inténtalo de nuevo.',etapa_sin_id:'Una etapa quedó sin código. Recarga la página.',duplicate:'Ya existe un evento con ese nombre.'};
+const ERR={etapa_bloqueada:'Esta etapa todavía está bloqueada.',etapa_ya_cumplida:'Ya cumpliste esta etapa.',otra_etapa_en_curso:'Tienes otra etapa en curso. Termínala primero.',no_autorizado:'Tu sesión no es válida. Recupera tu inscripción con tu cédula y correo.',cedula_ya_inscrita:'Esa cédula ya está inscrita. Usa "Ya me inscribí" para entrar.',correo_invalido:'Revisa el correo.',pago_pendiente:'Primero completa el pago de la inscripción.',pagos_no_configurados:'Los pagos en línea aún no están activos. Escríbele al organizador.',ya_pagado:'Ya pagaste este evento.',evento_gratis:'Este evento es gratis.',contrasena_corta:'La contraseña debe tener al menos 6 caracteres.',credenciales_invalidas:'Cédula o contraseña incorrecta.',cuenta_bloqueada:'Demasiados intentos. Espera 15 minutos e inténtalo de nuevo.',sin_contrasena:'Esta cuenta aún no tiene contraseña. Usa "Entra con cédula y correo" para crearla.',usa_contrasena:'Esta cuenta ya tiene contraseña. Entra con tu cédula y contraseña.',celular_invalido:'Revisa el celular: solo números, entre 7 y 15 dígitos.',nombre_invalido:'Escribe tu nombre completo.',falta_autorizacion:'Debes aceptar el tratamiento de datos.',no_encontrado:'No encontramos una inscripción con esa cédula y correo.',etapa_no_iniciada:'La etapa no estaba iniciada.',agotado:'Este premio se agotó.',saldo_insuficiente:'No te alcanzan los puntos.',canje_cerrado:'El canje de puntos está cerrado para esta temporada.',limite_por_persona:'Ya canjeaste este premio el máximo de veces.',premio_no_existe:'Este premio ya no está disponible.',codigo_invalido:'Ese código no existe o ya venció.',codigo_ya_usado:'Ya usaste un código de este tipo para esta etapa.',bono_ya_asignado:'Ese corredor ya tiene este bono en esta etapa.',bono_invalido:'Revisa el tipo de bono y los puntos.',modalidad_invalida:'Ese premio no admite esa forma de canje.',evento_no_existe:'Este evento ya no está disponible.',etapa_repetida:'Hay dos etapas con el mismo código. Recarga la página e inténtalo de nuevo.',etapa_sin_id:'Una etapa quedó sin código. Recarga la página.',duplicate:'Ya existe un evento con ese nombre.'};
 const errMsg=e=>{const m=String(e?.message||e||'');for(const k in ERR)if(m.includes(k))return ERR[k];if(/fetch|network/i.test(m))return'Sin conexión. Revisa tu internet e inténtalo de nuevo.';return'Algo falló. Inténtalo de nuevo.'};
 
 const C=window.X3_CONFIG||{};
 const configured=C.supabaseUrl&&!/PEGA_AQUI/.test(C.supabaseUrl)&&C.supabaseAnonKey&&!/PEGA_AQUI/.test(C.supabaseAnonKey);
 const sb=configured&&window.supabase?window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey):null;
 
-const S={live:{},livePos:[],tab:'home',ev:null,events:[],ins:[],adEv:null,newEv:'',cfg:null,parts:[],runs:[],me:ls.get('x3-me',null),mine:{},offset:ls.get('x3-offset',0),admin:false,ad:null,urls:{},rankStage:'all',editStages:null,gpsMsg:'',regMode:'new',loaded:false,preview:{}};
+const S={live:{},livePos:[],tab:'home',ev:null,events:[],ins:[],adEv:null,newEv:'',pay:{},paySandbox:false,cfg:null,parts:[],runs:[],me:ls.get('x3-me',null),mine:{},offset:ls.get('x3-offset',0),admin:false,ad:null,urls:{},rankStage:'all',editStages:null,gpsMsg:'',regMode:'new',loaded:false,preview:{}};
 let watch=null,track=[],lock=null,cgStage=null;
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -26,7 +26,10 @@ const stages=()=>cur()?.stages||[];
 const passStages=()=>evs().filter(e=>e.pasaporte).flatMap(e=>e.stages||[]);
 const allStages=()=>evs().flatMap(e=>(e.stages||[]).map(s=>({...s,ev:e})));
 const evOfStage=sid=>evs().find(e=>(e.stages||[]).some(s=>s.id===sid))||null;
-const joined=(pid,eid)=>S.ins.some(x=>x.participant_id===pid&&x.event_id===eid)||S.runs.some(r=>r.participant_id===pid&&(evById(eid)?.stages||[]).some(s=>s.id===r.stage));
+const precio=e=>+(e?.precio_cop||0);
+const cop=n=>'$ '+Number(n||0).toLocaleString('es-CO');
+const inscrito=(pid,eid)=>S.ins.some(x=>x.participant_id===pid&&x.event_id===eid);
+const joined=(pid,eid)=>S.ins.some(x=>x.participant_id===pid&&x.event_id===eid&&x.pagada!==false)||S.runs.some(r=>r.participant_id===pid&&(evById(eid)?.stages||[]).some(s=>s.id===r.stage));
 const slug=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,34)||'evento';
 const evKm=e=>(e?.stages||[]).reduce((a,s)=>a+kmOf(s),0);
 /* Rutas: #  (portada) · #navirunner · #navirunner/clasificacion · #pasaporte · #organizar */
@@ -54,7 +57,7 @@ function routeSvg(t){if(!Array.isArray(t)||t.length<2)return'';const la=t.map(p=
 async function load(){
   if(!sb)return;
   try{
-    const [c,p,r,ins]=await Promise.all([sb.from('events').select('*').order('orden').order('created_at'),sb.from('participants').select('id,name'),sb.from('runs').select('participant_id,stage,started_at,ended_at,dist_m,ok'),sb.from('inscripciones').select('participant_id,event_id')]);
+    const [c,p,r,ins]=await Promise.all([sb.from('events').select('*').order('orden').order('created_at'),sb.from('participants').select('id,name'),sb.from('runs').select('participant_id,stage,started_at,ended_at,dist_m,ok'),sb.from('inscripciones').select('participant_id,event_id,pagada')]);
     if(c.error)throw c.error;S.events=c.data||[];S.parts=p.data||[];S.runs=r.data||[];S.ins=ins.data||[];
     S.cfg=passEv();const wasLoaded=S.loaded;S.loaded=true;if(!wasLoaded)route();
     const lk=await sb.rpc('live_km');S.live={};(lk.data||[]).forEach(x=>S.live[x.participant_id]=x);
@@ -130,9 +133,9 @@ function homeView(){
   const hi=S.me?`<p class="note" style="margin:0 0 12px">Hola, <b>${esc(S.me.name)}</b>. Con tu cuenta entras a todos los eventos. <button class="b" data-act="pwopen" style="min-height:36px;padding:2px 12px">Cambiar contraseña</button> <button class="b" data-act="logout" style="min-height:36px;padding:2px 12px">Cerrar sesión</button></p>`+pwCard():`<p class="note" style="margin:0 0 12px">¿Ya tienes cuenta? <button class="b" data-act="showlogin" style="min-height:36px;padding:2px 12px">Iniciar sesión</button></p>${S.homeAuth?authView(null):''}`;
   if(!E.length)return hi+'<div class="card"><h3>Pronto anunciaremos el próximo evento</h3></div>';
   return hi+`<div class="evgrid">${E.map(e=>{const st=e.stages||[],n=st.length,ins=S.parts.filter(p=>joined(p.id,e.id)).length,mine=S.me&&joined(S.me.id,e.id),d=st.filter(x=>S.mine[x.id]?.ended_at).length,op=st.some(isOpen);
-    return`<a class="evcard" href="#${esc(e.id)}" style="--ev:${esc(e.color)}">${medalImg(e)}<div class="evbody"><div class="row" style="margin:0"><span class="pill ev">${e.modalidad==='virtual'?'Virtual':'Presencial'}</span>${op?'<span class="pill ok">Abierto</span>':'<span class="pill">Próximamente</span>'}</div>
+    return`<a class="evcard" href="#${esc(e.id)}" style="--ev:${esc(e.color)}">${medalImg(e)}<div class="evbody"><div class="row" style="margin:0"><span class="pill ev">${e.modalidad==='virtual'?'Virtual':'Presencial'}</span>${op?'<span class="pill ok">Abierto</span>':'<span class="pill">Próximamente</span>'}<span class="pill">${precio(e)?cop(precio(e)):'Gratis'}</span></div>
       <h2>${esc(e.name)}</h2>${e.tagline?`<p class="desc">${esc(e.tagline)}</p>`:''}<p class="note" style="margin:4px 0 0">${evMeta(e)} · ${ins} ${ins===1?'inscrito':'inscritos'}</p>
-      <div class="row">${mine?`<span class="pill ok">${d===n&&n?'¡Completado!':'Inscrito · '+d+' de '+n}</span>`:''}<span class="b go">${mine?'Entrar':'Ver evento'}</span></div></div></a>`}).join('')}</div>`;
+      <div class="row">${mine?`<span class="pill ok">${d===n&&n?'¡Completado!':'Inscrito · '+d+' de '+n}</span>`:S.me&&inscrito(S.me.id,e.id)?'<span class="pill warn">Pago pendiente</span>':''}<span class="b go">${mine?'Entrar':'Ver evento'}</span></div></div></a>`}).join('')}</div>`;
 }
 
 const PW=(id,lbl,ac)=>`<label class="f" for="${id}">${lbl}</label><div class="pw"><input id="${id}" type="password" required minlength="6" maxlength="72" autocomplete="${ac}"><button type="button" class="b" data-pw="${id}" aria-label="Mostrar contraseña">Ver</button></div>`;
@@ -170,8 +173,16 @@ function meView(){
   if(!joined(S.me.id,E.id))return pw+joinView(E);
   return pw+eventMine(E);
 }
+function payBox(E){const pend=inscrito(S.me.id,E.id),P=S.pay[E.id]||{},w=P.waiting;
+  const msg=w?'<p class="note"><b>Confirmando tu pago con Wompi…</b> Esto toma unos segundos. No cierres esta página.</p>'
+    :P.estado==='DECLINED'?'<p class="note"><b>El pago fue rechazado.</b> Puedes intentarlo de nuevo con otro medio.</p>'
+    :P.estado==='ERROR'||P.estado==='VOIDED'?'<p class="note"><b>El pago no se completó.</b> Puedes intentarlo de nuevo.</p>'
+    :P.estado==='PENDING'?'<p class="note"><b>Tu pago está en proceso.</b> Cuando Wompi lo apruebe quedas inscrito; puedes volver más tarde.</p>':'';
+  return`<p class="price">Inscripción: <b>${cop(precio(E))}</b></p>${pend?'<p class="note"><span class="pill warn">Pago pendiente</span> Tu cupo queda listo cuando se apruebe el pago.</p>':''}${msg}
+  <div class="row"><button class="b go" data-act="pagar" ${w?'disabled':''}>${pend?'Pagar ':'Inscribirme y pagar '}${cop(precio(E))}</button>${pend&&!w?'<button class="b" data-act="paycheck">Ya pagué, revisar</button>':''}</div>
+  <p class="note">El pago se hace aquí mismo con Wompi (Bancolombia): tarjeta, PSE, Nequi y más.${S.paySandbox?' <b>Modo de pruebas: no se cobra dinero real.</b>':''}</p>`}
 function joinView(E){return`<div class="card joincard">${medalImg(E)}<div><h2 class="big" style="font-size:34px">Únete a ${esc(E.name)}</h2><p class="desc">${esc(evMeta(E))}${E.modalidad==='virtual'?'. Es virtual: corres donde quieras y la página toma tu tiempo y tu ruta.':'.'}</p>
-    <p class="note">Ya estás inscrito en ${BRAND} como <b>${esc(S.me.name)}</b>, así que solo falta un toque.</p><div class="row"><button class="b go" data-act="join">Inscribirme en ${esc(E.name)}</button></div></div></div>
+    ${precio(E)?payBox(E):`<p class="note">Ya tienes tu cuenta de ${BRAND} como <b>${esc(S.me.name)}</b>, así que solo falta un toque.</p><div class="row"><button class="b go" data-act="join">Inscribirme en ${esc(E.name)}</button></div>`}</div></div>
     <p class="note" style="text-align:center">¿No eres ${esc(S.me.name)}? <button class="b" data-act="logout" style="min-height:40px;padding:4px 14px">Cerrar sesión</button></p>`}
 function eventMine(E){
   const {t,n}=totals(S.me.id,Object.values(S.mine)),lv=live(),lvEv=lv&&evOfStage(lv),lvOther=lvEv&&lvEv.id!==E.id;
@@ -213,7 +224,7 @@ function adminView(){
   if(!E)return evTabs;
   const es=S.editStages||(S.editStages=JSON.parse(JSON.stringify(E.stages||[])));
   const sv=S.ev;S.ev=E.id;const st=stages();
-  const P=(S.ad?.participants||[]).filter(p=>joined(p.id,E.id)),R=S.ad?.runs||[];
+  const P=(S.ad?.participants||[]).filter(p=>inscrito(p.id,E.id)||joined(p.id,E.id)),R=S.ad?.runs||[];
   const L=P.map(p=>({p,...totals(p.id,R)})).sort((a,b)=>b.n-a.n||a.t-b.t);S.ev=sv;
   return evTabs+`<div class="card"><h2 class="big" style="font-size:32px">Configurar ${esc(E.name)}</h2>
   <div class="evedit">${medalImg(E)}<div>
@@ -222,6 +233,7 @@ function adminView(){
   <div class="row"><label class="chk">Modalidad <select id="cfg-mod" style="width:auto"><option value="presencial" ${E.modalidad==='presencial'?'selected':''}>Presencial</option><option value="virtual" ${E.modalidad==='virtual'?'selected':''}>Virtual</option></select></label>
   <label class="chk">Color <input type="color" id="cfg-col" value="${esc(E.color)}" style="width:56px;padding:2px"></label>
   <label class="chk">Orden <input type="number" id="cfg-ord" value="${E.orden||0}" style="width:5em"></label>
+  <label class="chk">Precio $ <input type="number" id="cfg-pre" value="${E.precio_cop||''}" min="0" step="1000" inputmode="numeric" placeholder="Gratis" style="width:8em"> COP</label>
   <label class="chk"><input type="checkbox" id="cfg-vis" ${E.visible?'checked':''}>Visible en la portada</label></div>
   <div class="row"><label class="b"><input class="sr" type="file" accept="image/png,image/jpeg,image/webp" id="cfg-medal">${E.medal_url?'Cambiar imagen de la medalla':'Subir imagen de la medalla'}</label>${E.medal_url?'<button class="b" data-act="nomedal">Quitar imagen</button>':''}</div>
   </div></div>
@@ -229,8 +241,8 @@ function adminView(){
     <div class="row"><label class="chk">Distancia <input type="number" id="st-k-${i}" data-i="${i}" data-k="km" value="${esc(s.km??'')}" min="0" step="0.1" inputmode="decimal" style="width:6em"> km</label><label class="chk"><input type="checkbox" id="st-o-${i}" data-i="${i}" data-k="open" ${s.open?'checked':''}>Habilitada ya</label><label class="chk">Abre el <input type="date" id="st-f-${i}" data-i="${i}" data-k="date" value="${esc(s.date||'')}" style="width:auto"></label><button class="b" data-act="rm" data-i="${i}" aria-label="Quitar etapa ${i+1}">Quitar</button></div></div>`).join('')}
   <div class="row"><button class="b" data-act="add">Añadir etapa</button><button class="b go" data-act="save">Guardar</button></div>
   <p class="note">Cambiar el nombre de una etapa conserva los tiempos ya registrados.</p></div>
-  <div class="card"><h2 class="big" style="font-size:32px;margin-bottom:8px">Inscritos y resultados · ${esc(E.name)}</h2><p class="note">${P.length} inscritos.</p>${L.map(x=>{const done=st.map(s=>[s,R.find(r=>r.participant_id===x.p.id&&r.stage===s.id)]).filter(([,y])=>y&&y.ended_at);
-    return`<div style="border-top:1px solid var(--line);padding:10px 0"><b>${esc(x.p.name)}</b> <span class="note">${esc(x.p.email||'')} · CC ${esc(x.p.ced||'')}${x.p.cel?' · Cel '+esc(x.p.cel):''}${x.p.has_pass===false?' · <span class="pill warn">Sin contraseña</span>':x.p.has_pass?` · <button class="b" data-act="resetpw" data-u="${esc(x.p.id)}" style="min-height:32px;padding:0 10px;font-size:13px">Restablecer contraseña</button>`:''} · ${x.n}/${st.length} · ${fmt(x.t)}</span>${done.map(([s,y])=>`<div class="row"><span style="min-width:9em">${esc(s.name)}: <b>${fmt(ms(y))}</b>${y.dist_m?' · '+km(y.dist_m):''}</span>${y.photo&&S.urls[y.photo]?`<a href="${esc(S.urls[y.photo])}" target="_blank" rel="noopener"><img class="mini" src="${esc(S.urls[y.photo])}" alt="Foto"></a>`:'<span class="pill">Sin foto</span>'}${routeSvg(y.track)}<button class="b" data-act="ok" data-u="${esc(x.p.id)}" data-s="${esc(s.id)}" data-v="${y.ok?0:1}">${y.ok?'Quitar validación':'Validar'}</button></div>`).join('')}</div>`}).join('')}
+  <div class="card"><h2 class="big" style="font-size:32px;margin-bottom:8px">Inscritos y resultados · ${esc(E.name)}</h2><p class="note">${P.length} inscritos${precio(E)?' · '+P.filter(p=>joined(p.id,E.id)).length+' con pago aprobado':''}.</p>${L.map(x=>{const done=st.map(s=>[s,R.find(r=>r.participant_id===x.p.id&&r.stage===s.id)]).filter(([,y])=>y&&y.ended_at);
+    return`<div style="border-top:1px solid var(--line);padding:10px 0"><b>${esc(x.p.name)}</b> <span class="note">${esc(x.p.email||'')} · CC ${esc(x.p.ced||'')}${x.p.cel?' · Cel '+esc(x.p.cel):''}${x.p.has_pass===false?' · <span class="pill warn">Sin contraseña</span>':x.p.has_pass?` · <button class="b" data-act="resetpw" data-u="${esc(x.p.id)}" style="min-height:32px;padding:0 10px;font-size:13px">Restablecer contraseña</button>`:''} · ${x.n}/${st.length} · ${fmt(x.t)}</span>${precio(E)?(joined(x.p.id,E.id)?` <span class="pill ok">Pagó</span> <button class="b" data-act="paymark" data-u="${esc(x.p.id)}" data-v="0" style="min-height:32px;padding:0 10px;font-size:13px">Quitar pago</button>`:` <span class="pill warn">Pago pendiente</span> <button class="b" data-act="paymark" data-u="${esc(x.p.id)}" data-v="1" style="min-height:32px;padding:0 10px;font-size:13px">Marcar pagado</button>`):''}${done.map(([s,y])=>`<div class="row"><span style="min-width:9em">${esc(s.name)}: <b>${fmt(ms(y))}</b>${y.dist_m?' · '+km(y.dist_m):''}</span>${y.photo&&S.urls[y.photo]?`<a href="${esc(S.urls[y.photo])}" target="_blank" rel="noopener"><img class="mini" src="${esc(S.urls[y.photo])}" alt="Foto"></a>`:'<span class="pill">Sin foto</span>'}${routeSvg(y.track)}<button class="b" data-act="ok" data-u="${esc(x.p.id)}" data-s="${esc(s.id)}" data-v="${y.ok?0:1}">${y.ok?'Quitar validación':'Validar'}</button></div>`).join('')}</div>`}).join('')}
   <div class="row"><button class="b" data-act="csv">Descargar resultados (CSV)</button><button class="b" data-act="adlogout">Cerrar sesión</button></div></div>`;
 }
 
@@ -266,6 +278,39 @@ function congrats(sid,t){cgStage=sid;$('cg-story').dataset.s=sid;$('cg-stage').t
   $('cg-story').hidden=!E?.pasaporte;$('cg-pts').hidden=!E?.pasaporte;$('cg-time').textContent=fmt(t);$('modal').hidden=false;$('cg-close').focus()}
 $('cg-close').addEventListener('click',()=>{$('modal').hidden=true});
 
+/* ---------- Pagos con Wompi ---------- */
+let wompiP=null;
+function wompiJs(){return wompiP||(wompiP=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://checkout.wompi.co/widget.js';sc.onload=ok;sc.onerror=()=>{wompiP=null;ko(new Error('No se pudo cargar Wompi'))};document.head.append(sc)}))}
+async function fx(body){const {data,error}=await sb.functions.invoke('wompi',{body});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||j.motivo||m}catch{}throw new Error(m)}return data}
+async function pagar(ev){
+  const [f]=await Promise.all([fx({accion:'firmar',...who(),p_event:ev}),wompiJs()]);S.paySandbox=!!f.sandbox;
+  if(!S.ins.some(x=>x.participant_id===S.me.id&&x.event_id===ev))S.ins.push({participant_id:S.me.id,event_id:ev,pagada:false});render();
+  const cel=String(f.customer.cel||'').replace(/^\+?57/,'');
+  const cfg={currency:f.currency,amountInCents:f.amountInCents,reference:f.reference,publicKey:f.publicKey,signature:{integrity:f.integrity},
+    redirectUrl:location.origin+location.pathname+'?ev='+encodeURIComponent(ev)+'#'+ev,
+    customerData:{email:f.customer.email,fullName:f.customer.name,...(cel?{phoneNumber:cel,phoneNumberPrefix:'+57'}:{}),...(f.customer.ced?{legalId:f.customer.ced,legalIdType:'CC'}:{})}};
+  new window.WidgetCheckout(cfg).open(r=>{const t=r&&r.transaction;esperarPago(ev,t&&t.id,t&&t.status)});
+}
+async function esperarPago(ev,txId,status){
+  S.pay[ev]={...(S.pay[ev]||{}),waiting:true,estado:status||null};render();
+  let st=null;
+  for(let i=0;i<20;i++){
+    try{st=await fx({accion:'verificar',...who(),p_event:ev,tx_id:txId||undefined})}catch(e){console.warn(e)}
+    if(st?.pagada)break;
+    const e=st?.ultimo?.estado;if(e&&['DECLINED','ERROR','VOIDED'].includes(e)&&(!status||status!=='APPROVED'))break;
+    if(!txId&&i>=1)break;
+    await new Promise(r=>setTimeout(r,3000));
+  }
+  S.pay[ev]={waiting:false,estado:st?.pagada?'APPROVED':st?.ultimo?.estado||status||null};
+  await load();
+  if(st?.pagada)toast('¡Pago aprobado! Ya estás inscrito en '+(evById(ev)?.name||'el evento')+'.');
+  else if(S.pay[ev].estado==='DECLINED')toast('El pago fue rechazado.');
+  else render();
+}
+// Si Wompi devolvió a la página (PSE, etc.), revisar el pago
+{const q=new URLSearchParams(location.search);if(q.get('id')&&q.get('ev')){const ev=q.get('ev'),tx=q.get('id');history.replaceState(null,'',location.pathname+location.hash);
+  setTimeout(()=>{if(S.me)esperarPago(ev,tx)},800)}}
+
 /* ---------- Acciones ---------- */
 const rpc=async(fn,args)=>{const {data,error}=await sb.rpc(fn,args);if(error)throw error;return data};
 const who=()=>({p_id:S.me.id,p_secret:S.me.secret});
@@ -292,15 +337,18 @@ document.addEventListener('click',async e=>{
     else if(a==='pwopen'){S.showPw=true;render()}
     else if(a==='pwclose'){S.showPw=false;render()}
     else if(a==='resetpw'){await rpc('admin_reset_password',{p_pid:b.dataset.u});await loadAdmin();render();toast('Contraseña borrada. Esa persona entra con cédula y correo y crea una nueva.')}
+    else if(a==='pagar'){await pagar(S.ev)}
+    else if(a==='paycheck'){await esperarPago(S.ev,null)}
+    else if(a==='paymark'){await rpc('admin_marcar_pago',{p_pid:b.dataset.u,p_event:S.adEv,p_pagada:b.dataset.v==='1'});await load();toast(b.dataset.v==='1'?'Marcado como pagado':'Pago quitado')}
     else if(a==='join'){await rpc('join_event',{...who(),p_event:S.ev});S.ins.push({participant_id:S.me.id,event_id:S.ev});render();toast('¡Listo! Ya estás inscrito en '+(cur()?.name||'el evento')+'.');load()}
     else if(a==='nomedal'){const {error}=await sb.from('events').update({medal_url:null}).eq('id',S.adEv);if(error)throw error;await load();toast('Imagen quitada')}
     else if(a==='add'){syncEdit();S.editStages.push({id:S.adEv.slice(0,20)+'-'+Date.now().toString(36),name:'Etapa '+(S.editStages.length+1),desc:'',km:'',open:false,date:''});render()}
     else if(a==='rm'){syncEdit();S.editStages.splice(+b.dataset.i,1);render()}
-    else if(a==='save'){syncEdit();const cfg={name:$('cfg-name').value.trim()||'Evento',tagline:$('cfg-tag').value.trim(),modalidad:$('cfg-mod').value,color:$('cfg-col').value,orden:+$('cfg-ord').value||0,visible:$('cfg-vis').checked,stages:S.editStages.filter(s=>String(s.name).trim())};
+    else if(a==='save'){syncEdit();const cfg={name:$('cfg-name').value.trim()||'Evento',tagline:$('cfg-tag').value.trim(),precio_cop:Math.max(0,Math.round(+$('cfg-pre').value||0))||null,modalidad:$('cfg-mod').value,color:$('cfg-col').value,orden:+$('cfg-ord').value||0,visible:$('cfg-vis').checked,stages:S.editStages.filter(s=>String(s.name).trim())};
       const {error}=await sb.from('events').update(cfg).eq('id',S.adEv);if(error)throw error;Object.assign(evById(S.adEv),cfg);S.cfg=passEv();S.editStages=null;render();toast('Evento guardado')}
-    else if(a==='csv'){const sv=S.ev;S.ev=S.adEv;const st=stages(),P=(S.ad?.participants||[]).filter(p=>joined(p.id,S.adEv)),R=S.ad?.runs||[],L=P.map(p=>({p,...totals(p.id,R)})).sort((x,y)=>y.n-x.n||x.t-y.t);S.ev=sv;
-      const rows=[['Posición','Nombre','Correo','Cédula','Celular',...st.flatMap(s=>[s.name,s.name+' km',s.name+' validada']),'Etapas','Total']];
-      L.forEach((x,i)=>rows.push([i+1,x.p.name,x.p.email||'',x.p.ced||'',x.p.cel||'',...st.flatMap(s=>{const y=R.find(r=>r.participant_id===x.p.id&&r.stage===s.id&&r.ended_at);return y?[fmt(ms(y)),y.dist_m?(y.dist_m/1000).toFixed(2):'',y.ok?'sí':'no']:['','','']}),x.n,x.n?fmt(x.t):'']));
+    else if(a==='csv'){const sv=S.ev;S.ev=S.adEv;const st=stages(),P=(S.ad?.participants||[]).filter(p=>inscrito(p.id,S.adEv)||joined(p.id,S.adEv)),R=S.ad?.runs||[],L=P.map(p=>({p,...totals(p.id,R)})).sort((x,y)=>y.n-x.n||x.t-y.t);S.ev=sv;
+      const rows=[['Posición','Nombre','Correo','Cédula','Celular','Pago',...st.flatMap(s=>[s.name,s.name+' km',s.name+' validada']),'Etapas','Total']];
+      L.forEach((x,i)=>rows.push([i+1,x.p.name,x.p.email||'',x.p.ced||'',x.p.cel||'',precio(evById(S.adEv))?(joined(x.p.id,S.adEv)?'aprobado':'pendiente'):'gratis',...st.flatMap(s=>{const y=R.find(r=>r.participant_id===x.p.id&&r.stage===s.id&&r.ended_at);return y?[fmt(ms(y)),y.dist_m?(y.dist_m/1000).toFixed(2):'',y.ok?'sí':'no']:['','','']}),x.n,x.n?fmt(x.t):'']));
       const csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');
       const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),l=document.createElement('a');l.href=u;l.download='resultados-'+S.adEv+'-'+today()+'.csv';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
     else if(a==='adlogout'){await sb.auth.signOut();S.admin=false;S.ad=null;render()}
