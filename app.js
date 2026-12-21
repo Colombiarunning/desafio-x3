@@ -270,12 +270,12 @@ function eventMine(E){
   envioCard(E)+(lvOther?`<div class="card"><b>Tienes una etapa en curso en ${esc(lvEv.name)}.</b> <a href="#${esc(lvEv.id)}">Ir a esa etapa</a></div>`:'')+(G&&E.pasaporte?G.widget():'')+(G?G.ads('inicio'):'')+
   stages().map((s,i)=>{const r=S.mine[s.id]||{},running=r.started_at&&!r.ended_at,done=!!r.ended_at,open=isOpen(s);
     let body='';
-    if(running)body=`<div class="clock" data-start="${Date.parse(r.started_at)}">0:00</div>${progHtml(s)}<p class="note" id="gps-${esc(s.id)}">${S.gpsMsg?esc(S.gpsMsg):'Buscando señal GPS…'}</p>${S.gpsDenied?GPS_HELP:''}<p class="note" id="live-ok-${esc(s.id)}"></p><p class="note">Mantén la pantalla encendida y esta página abierta para que la ruta quede completa.</p><div class="row"><button class="b stop" data-act="end" data-s="${esc(s.id)}">Detener y guardar</button><button class="b" data-act="cancel" data-s="${esc(s.id)}">Cancelar</button></div>`;
+    if(running)body=`<div class="clock" data-start="${Date.parse(r.started_at)}">0:00</div>${progHtml(s)}<p class="note" id="gps-${esc(s.id)}">${S.gpsMsg?esc(S.gpsMsg):'Buscando señal GPS…'}</p>${!esMovil?PC_HELP:S.gpsDenied?GPS_HELP:''}<p class="note" id="live-ok-${esc(s.id)}"></p><p class="note">Mantén la pantalla encendida y esta página abierta para que la ruta quede completa.</p><div class="row"><button class="b stop" data-act="end" data-s="${esc(s.id)}">Detener y guardar</button><button class="b" data-act="cancel" data-s="${esc(s.id)}">Cancelar</button></div>`;
     else if(done){const pv=S.preview[s.id];body=`<div class="row"><span class="total">${fmt(ms(r))}</span><span class="pill ok">Cumplida</span>${r.dist_m?`<span class="pill">${km(r.dist_m)}</span>`:''}${r.ok?'<span class="pill ok">Validada</span>':''}</div>
       <div class="row">${pv?`<img class="thumb" src="${pv}" alt="Tu foto">`:''}${routeSvg(r.track)}${r.photo?'<span class="note">Foto enviada.</span>':''}${cur()?.pasaporte?`<button class="b" data-g="story" data-s="${esc(s.id)}">Historia para Instagram</button>`:''}
       <label class="b"><input class="sr" type="file" accept="image/*" capture="environment" data-s="${esc(s.id)}">${r.photo?'Cambiar foto':'Agregar foto (opcional)'}</label></div>`}
     else if(!open)body=`<div class="row"><span class="pill">Bloqueada</span><span class="note">${s.date?'Se habilita el '+esc(fdate(s.date)):'Aún no está habilitada'}</span></div>`;
-    else body=`<div class="row"><button class="b go" data-act="start" data-s="${esc(s.id)}" ${lv?'disabled':''}>Iniciar etapa</button>${lv?'<span class="note">Termina primero la etapa que tienes en curso.</span>':''}</div>`;
+    else body=`<div class="row"><button class="b go" data-act="start" data-s="${esc(s.id)}" ${lv?'disabled':''}>Iniciar etapa</button>${lv?'<span class="note">Termina primero la etapa que tienes en curso.</span>':''}</div>${esMovil?'':PC_HELP}`;
     return`<div class="card stage ${running?'live':done?'done':!open?'lock':''}"><div class="num">${i+1}</div><h3>${esc(s.name)}</h3><p class="desc">${kmOf(s)?'Distancia: '+kmOf(s).toLocaleString('es')+' km. ':''}${esc(s.desc)}</p><div>${body}</div></div>`}).join('')+
   `<p class="note" style="text-align:center">¿No eres ${esc(S.me.name)}? <button class="b" data-act="logout" style="min-height:40px;padding:4px 14px">Cerrar sesión</button></p>`;
 }
@@ -332,7 +332,7 @@ function adminView(){
   <div class="row"><label class="chk"><input type="checkbox" id="cfg-env" ${E.pide_envio?'checked':''}>Al terminar, pedir dirección para enviar</label><input id="cfg-envt" value="${esc(E.envio_texto||'')}" maxlength="80" placeholder="Ej.: tu medalla y tu gorro de Navidad" style="flex:1 1 14em" aria-label="Qué se envía"></div>
   <div class="row"><label class="b"><input class="sr" type="file" accept="image/png,image/jpeg,image/webp" id="cfg-medal">${E.medal_url?'Cambiar imagen de la medalla':'Subir imagen de la medalla'}</label>${E.medal_url?'<button class="b" data-act="nomedal">Quitar imagen</button>':''}</div>
   </div></div>
-  <label class="f">Etapas</label><p class="note">Una etapa se desbloquea si la marcas como habilitada o cuando llega su fecha de apertura (hora de Colombia).</p>${es.map((s,i)=>`<div class="edit"><input id="st-n-${i}" data-i="${i}" data-k="name" value="${esc(s.name)}" aria-label="Nombre etapa ${i+1}"><textarea id="st-d-${i}" data-i="${i}" data-k="desc" rows="2" aria-label="Descripción etapa ${i+1}" placeholder="Descripción o instrucciones">${esc(s.desc)}</textarea>
+  <label class="f">Etapas</label><p class="note">Una etapa se desbloquea si la marcas como habilitada o cuando llega su fecha de apertura (hora de Colombia). Todas las etapas, de cualquier evento, toman el tiempo y la ruta con el GPS del celular: no hay que activar nada.</p>${es.map((s,i)=>`<div class="edit"><input id="st-n-${i}" data-i="${i}" data-k="name" value="${esc(s.name)}" aria-label="Nombre etapa ${i+1}"><textarea id="st-d-${i}" data-i="${i}" data-k="desc" rows="2" aria-label="Descripción etapa ${i+1}" placeholder="Descripción o instrucciones">${esc(s.desc)}</textarea>
     <div class="row"><label class="chk">Distancia <input type="number" id="st-k-${i}" data-i="${i}" data-k="km" value="${esc(s.km??'')}" min="0" step="0.1" inputmode="decimal" style="width:6em"> km</label><label class="chk"><input type="checkbox" id="st-o-${i}" data-i="${i}" data-k="open" ${s.open?'checked':''}>Habilitada ya</label><label class="chk">Abre el <input type="date" id="st-f-${i}" data-i="${i}" data-k="date" value="${esc(s.date||'')}" style="width:auto"></label><button class="b" data-act="rm" data-i="${i}" aria-label="Quitar etapa ${i+1}">Quitar</button></div></div>`).join('')}
   <div class="row"><button class="b" data-act="add">Añadir etapa</button><button class="b go" data-act="save">Guardar</button></div>
   <p class="note">Cambiar el nombre de una etapa conserva los tiempos ya registrados.</p></div>
@@ -348,17 +348,20 @@ setInterval(tick,250);
 async function keepAwake(on){try{if(on&&'wakeLock'in navigator&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}if(!on&&lock){await lock.release();lock=null}}catch{}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&live())keepAwake(true)});
 const GPS_HELP=`<details class="card" style="padding:12px;margin:8px 0" open><summary><b>Cómo activar la ubicación</b></summary><p class="note"><b>iPhone:</b> Ajustes, Privacidad y seguridad, Localización: debe estar activada. Ahí mismo entra a <b>Safari</b> (o "Sitios web de Safari") y elige <b>Mientras se usa la app</b> con <b>Ubicación exacta</b> activada. Luego en Safari toca <b>aA</b> en la barra de dirección, Ajustes del sitio web, Ubicación: <b>Preguntar</b> o <b>Permitir</b>.</p><p class="note"><b>Android (Chrome):</b> toca el candado junto a la dirección, Permisos, Ubicación: <b>Permitir</b>. Revisa también que la ubicación del celular esté encendida.</p><p class="note">Después recarga esta página: tu etapa sigue corriendo.</p></details>`;
+/* El GPS es igual para todos los eventos. Un computador no trae GPS: se avisa antes de iniciar. */
+const esMovil=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+const PC_HELP=`<p class="note pc-gps"><b>Estás en un computador, que no tiene GPS.</b> Para registrar tu ruta y tus kilómetros, abre <b>colombiarunning.com</b> en tu celular, entra con tu cédula y tu contraseña, e inicia la etapa ahí.</p>`;
 function startGps(sid){
   track=ls.get('x3t-'+sid,[]);S.gpsMsg='';S.gpsDenied=false;keepAwake(true);
-  if(!navigator.geolocation){S.gpsMsg='Este celular no tiene GPS disponible. El tiempo sí se guarda.';return}
+  if(!navigator.geolocation){S.gpsMsg='Este '+(esMovil?'celular':'computador')+' no tiene GPS disponible. El tiempo sí se guarda.';return}
   watch=navigator.geolocation.watchPosition(p=>{
     const e0=$('gps-'+sid);
     if(p.coords.accuracy>50){if(e0)e0.textContent='Señal GPS débil (±'+Math.round(p.coords.accuracy)+' m). Si estás bajo techo, sal al aire libre.';ping(sid,[+p.coords.latitude.toFixed(6),+p.coords.longitude.toFixed(6)],p.coords.accuracy);return}
     const pt=[+p.coords.latitude.toFixed(6),+p.coords.longitude.toFixed(6)],last=track[track.length-1];
     if(!last||hav(last,pt)>8){track.push(pt);ls.set('x3t-'+sid,track)}
     const e=$('gps-'+sid);if(e)e.textContent='GPS activo · precisión '+Math.round(p.coords.accuracy)+' m';updProg(sid);ping(sid,pt,p.coords.accuracy)},
-  err=>{if(err.code!==1){const e=$('gps-'+sid);if(e&&!S.gpsMsg)e.textContent='Buscando señal GPS… si estás bajo techo, sal al aire libre.';return}
-    S.gpsMsg='La ubicación está bloqueada en este celular. El tiempo sí se guarda, pero no los km.';S.gpsDenied=true;render()},
+  err=>{if(err.code!==1){const e=$('gps-'+sid);if(e&&!S.gpsMsg)e.textContent=esMovil?'Buscando señal GPS… si estás bajo techo, sal al aire libre.':'Este computador no está dando su ubicación. El tiempo sí se guarda, pero no los km.';return}
+    S.gpsMsg='La ubicación está bloqueada en este '+(esMovil?'celular':'computador')+'. El tiempo sí se guarda, pero no los km.';S.gpsDenied=true;render()},
   {enableHighAccuracy:true,maximumAge:3000,timeout:20000});
 }
 let lastPing=0;
