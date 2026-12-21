@@ -37,6 +37,9 @@ export function makeHandler(rpc: Rpc, rawEnv: Env, fetchFn: typeof fetch = fetch
     let body: any;
     try { body = await req.json(); } catch { return json({ error: "json" }, 400); }
 
+    // Diagnóstico: modo (prod/test) y si cada secreto es del mismo ambiente. No devuelve ningún secreto.
+    if (body?.accion === "modo") return json({ modo: MODO, integ_ok: (env("WOMPI_INTEGRITY_SECRET") || "").startsWith(`${MODO}_integrity_`), events_ok: (env("WOMPI_EVENTS_SECRET") || "").startsWith(`${MODO}_events_`), priv_ok: (env("WOMPI_PRIVATE_KEY") || "").startsWith(`prv_${MODO}_`) });
+
     // 1) Evento de Wompi (webhook). Se valida la firma con el secreto de eventos.
     if (body && body.event && body.signature) {
       const secret = env("WOMPI_EVENTS_SECRET");
