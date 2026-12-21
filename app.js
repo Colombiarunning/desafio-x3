@@ -105,6 +105,19 @@ const L_={map:(...a)=>window.L.map(...a),tileLayer:(...a)=>window.L.tileLayer(..
 document.addEventListener('click',e=>{if(e.target.id==='live-fit'&&map&&S.livePos.length){map.fitBounds(S.livePos.map(x=>[x.lat,x.lng]),{padding:[40,40],maxZoom:15})}});
 
 /* ---------- Vistas ---------- */
+const ini=n=>(n||'').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
+function headExtras(e){const pm=$('ph-medal'),m=$('ph-meta'),c=$('ph-cta');
+  if(e&&e.medal_url){if(pm.getAttribute('src')!==e.medal_url)pm.src=e.medal_url;pm.alt='Medalla de '+e.name;pm.hidden=false}else pm.hidden=true;
+  if(!e||!S.loaded){m.innerHTML='';c.innerHTML='';return}
+  const st=e.stages||[],op=st.some(isOpen),ins=S.parts.filter(p=>joined(p.id,e.id)).length,mine=S.me&&joined(S.me.id,e.id);
+  m.innerHTML=`<span${op?' class="on"':''}>${op?'Inscripciones abiertas':'Próximamente'}</span><span>${e.modalidad==='virtual'?'Virtual':'Presencial'}</span><span>${esc(evMeta(e))}</span><span>${precio(e)?cop(precio(e)):'Gratis'}</span><span>${ins} ${ins===1?'inscrito':'inscritos'}</span>`;
+  c.innerHTML=!mine&&st.length&&!(S.tab==='me'&&S.me)?`<button class="b white" data-act="tojoin">${S.me?(precio(e)?'Inscribirme · '+cop(precio(e)):'Inscribirme'):'Inscribirme'+(precio(e)?' · '+cop(precio(e)):' gratis')}</button>`:'';}
+function acctRender(){const b=$('acct'),av=$('acct-av'),t=$('acct-t'),m=$('acct-menu'),me=S.me;
+  b.classList.toggle('out',!me);av.classList.toggle('out',!me);
+  if(me){av.textContent=ini(me.name);t.textContent=me.name.split(/\s+/)[0];b.setAttribute('aria-label','Mi cuenta: '+me.name)}
+  else{av.innerHTML='<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';t.textContent='Ingresar';b.removeAttribute('aria-label');m.hidden=true;b.setAttribute('aria-expanded','false')}
+  m.innerHTML=me?`<div class="mh"><b>${esc(me.name)}</b><span class="note">Tu cuenta sirve para todos los eventos</span></div><button data-act="acct-home">Mis eventos</button><button data-act="pwopen">Cambiar contraseña</button><button data-act="logout">Cerrar sesión</button>`:'';}
+function toAuth(){const f=$('auth')||document.querySelector('#view .joincard');if(!f)return false;f.scrollIntoView({behavior:'smooth',block:'start'});const i=f.querySelector('input:not([type=checkbox]),button.go');if(i)setTimeout(()=>i.focus({preventScroll:true}),350);return true}
 function render(){
   const e=S.tab==='admin'||S.tab==='home'?null:cur(),G=window.X3G;
   document.querySelectorAll('nav button').forEach(b=>{b.dataset.tab===S.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
@@ -113,10 +126,12 @@ function render(){
   $('sub').textContent=e?(e.tagline||'Elige la etapa habilitada, inicia el cronómetro y detenlo al terminar.'):S.tab==='admin'?'Eventos, etapas, inscritos y resultados.':'Retos y carreras, presenciales y virtuales. Elige tu evento.';
   $('brand').hidden=!e&&S.tab!=='admin';
   document.title=e?e.name+' · '+BRAND:BRAND;
-  const col=e?.color||'#d7301f';document.documentElement.style.setProperty('--red',col);document.querySelector('meta[name=theme-color]').content=col;
+  const col=e?.color||'#d7301f';document.documentElement.style.setProperty('--red',col);
+  const nv=document.querySelector('nav');nv.dataset.n=[...nv.querySelectorAll('button')].filter(b=>!b.hidden).length;
+  $('pagehead').hidden=S.tab==='home';$('view').className=S.tab==='me'||S.tab==='pass'?'narrow':'';headExtras(e);acctRender();
   const v=$('view');
   if(!sb){v.innerHTML='<div class="card"><h3>Falta configurar la conexión</h3><p class="desc">Pon la URL y la clave pública de Supabase en <code>config.js</code>.</p></div>';return}
-  if(!S.loaded){v.innerHTML=`<div class="card">${S.err?esc(S.err)+' <button class="b" data-act="reload">Reintentar</button>':'Cargando el desafío…'}</div>`;return}
+  if(!S.loaded){v.innerHTML=`<div class="card${S.err?'':' loading'}">${S.err?esc(S.err)+' <button class="b" data-act="reload">Reintentar</button>':'Cargando…'}</div>`;return}
   if(S.tab!=='admin'&&S.tab!=='home'&&!e){S.tab='home';S.ev=null;history.replaceState(null,'',location.pathname);return render()}
   v.innerHTML=S.tab==='home'?homeView():S.tab==='rank'?rankView()+(G?G.ads('clasificacion'):''):S.tab==='pass'&&G?G.view():S.tab==='admin'?adminView()+(S.admin&&G&&evById(S.adEv)?.pasaporte?G.adminView():''):meView();
   $('live').hidden=!(S.tab==='admin'&&S.admin);if(!$('live').hidden)drawMap();
@@ -137,21 +152,23 @@ function medalImg(e,cls='medal'){if(e.medal_url)return`<img class="${cls}" src="
 function evMeta(e){const n=(e.stages||[]).length,k=evKm(e);return(n===1?'1 etapa':n+' etapas')+(k?' · '+k.toLocaleString('es')+' km':'')}
 function homeView(){
   const E=evs().filter(e=>e.visible);
-  const hi=S.me?`<p class="note" style="margin:0 0 12px">Hola, <b>${esc(S.me.name)}</b>. Con tu cuenta entras a todos los eventos. <button class="b" data-act="pwopen" style="min-height:36px;padding:2px 12px">Cambiar contraseña</button> <button class="b" data-act="logout" style="min-height:36px;padding:2px 12px">Cerrar sesión</button></p>`+pwCard():(S.homeAuth?authView(null):'');
+  const hi=S.me?`<div class="card hello"><span class="av" aria-hidden="true">${esc(ini(S.me.name))}</span><div><b style="font-size:18px">Hola, ${esc(S.me.name.split(/\s+/)[0])}</b><p class="note" style="margin:0">Con tu cuenta entras a todos los eventos desde cualquier celular o computador.</p></div><div class="row"><button class="b" data-act="pwopen">Cambiar contraseña</button><button class="b" data-act="logout">Cerrar sesión</button></div></div>`+pwCard():(S.homeAuth?authView(null):'');
   const virt=E.filter(e=>e.modalidad==='virtual').length,pres=E.length-virt,med=evs().filter(e=>e.visible&&e.medal_url);
-  const intro=`<section class="landing-hero"><div><p class="kicker">COLOMBIA RUNNING</p><h2>Corre, cumple el reto y gana tu medalla.</h2>
-    <p>Carreras y retos <b>presenciales</b> y <b>virtuales</b> para todos los niveles. Te inscribes en línea, corres con tu celular, que toma tu tiempo y tu ruta, y te llevas tu medalla.</p>
-    <div class="row"><button class="b go" data-act="toevents">Ver eventos</button>${S.me?'':'<button class="b light" data-act="showlogin">Iniciar sesión</button>'}</div></div>
-    <ul class="stats"><li><b>${E.length}</b>${E.length===1?'evento vigente':'eventos vigentes'}</li><li><b>${virt}</b>${virt===1?'virtual':'virtuales'}</li><li><b>${pres}</b>${pres===1?'presencial':'presenciales'}</li></ul></section>`;
+  const art=med.find(e=>E.some(x=>x.id===e.id&&x.stages?.some(isOpen)))||med[0];
+  const intro=`<section class="landing-hero"><div><p class="kicker">Colombia Running · Temporada ${new Date().getFullYear()}</p><h2>Corre, cumple el reto y <em>gana tu medalla.</em></h2>
+    <p class="lead">Carreras y retos <b>presenciales</b> y <b>virtuales</b> para todos los niveles. Te inscribes en línea, corres con tu celular, que toma tu tiempo y tu ruta, y te llevas tu medalla.</p>
+    <div class="row"><button class="b go" data-act="toevents">Ver eventos</button>${S.me?'':'<button class="b light" data-act="showlogin">Iniciar sesión</button>'}</div>
+    <ul class="stats"><li><b>${E.length}</b>${E.length===1?'evento vigente':'eventos vigentes'}</li><li><b>${virt}</b>${virt===1?'virtual':'virtuales'}</li><li><b>${pres}</b>${pres===1?'presencial':'presenciales'}</li></ul></div>
+    ${art?`<a class="lh-art" href="#${esc(art.id)}" aria-label="Ver ${esc(art.name)}"><img src="${esc(art.medal_url)}" alt="Medalla de ${esc(art.name)}"></a>`:''}</section>`;
   const como=`<section class="card"><h2 class="big sec">¿Cómo funciona?</h2><ol class="steps">
     <li><b>Crea tu cuenta</b><span>Con tu cédula y una contraseña. Una sola cuenta sirve para todos los eventos.</span></li>
     <li><b>Inscríbete y paga</b><span>Elige el evento y paga aquí mismo con Wompi: tarjeta, PSE o Nequi. Si tienes un código de descuento, lo aplicas antes de pagar.</span></li>
     <li><b>Corre</b><span>Toca "Iniciar etapa" y sal a correr. Tu celular toma el tiempo y, con GPS, la ruta y los kilómetros. Toca "Detener" al terminar.</span></li>
     <li><b>Recibe tu medalla</b><span>Al cumplir el reto apareces en la clasificación y, en los eventos con envío, nos dejas tu dirección para enviarte la medalla.</span></li></ol></section>`;
-  const tipos=`<section class="two-cards"><div class="card"><h3>🏃 Retos virtuales</h3><p class="desc">Corres donde quieras: en la calle, en el parque o en la caminadora, el día que se habilite. La página toma tu tiempo y tu ruta. Si no tienes GPS, subes una foto del reloj o de la caminadora.</p></div>
-    <div class="card"><h3>📍 Retos presenciales</h3><p class="desc">Recorridos reales en lugares definidos, por etapas que se habilitan por fecha. Cada etapa la haces a tu ritmo y el organizador valida tu tiempo.</p></div></section>`;
+  const tipos=`<section class="two-cards"><div class="card"><h3><i aria-hidden="true">🏃</i>Retos virtuales</h3><p class="desc">Corres donde quieras: en la calle, en el parque o en la caminadora, el día que se habilite. La página toma tu tiempo y tu ruta. Si no tienes GPS, subes una foto del reloj o de la caminadora.</p></div>
+    <div class="card"><h3><i aria-hidden="true">📍</i>Retos presenciales</h3><p class="desc">Recorridos reales en lugares definidos, por etapas que se habilitan por fecha. Cada etapa la haces a tu ritmo y el organizador valida tu tiempo.</p></div></section>`;
   const meds=med.length?`<section class="card"><h2 class="big sec">Medallas</h2><div class="medals">${med.map(e=>`<a href="#${esc(e.id)}" class="medal-item">${medalImg(e)}<span>${esc(e.name)}</span></a>`).join('')}</div></section>`:'';
-  const faq=`<section class="card faq"><h2 class="big sec">Preguntas frecuentes</h2>
+  const faq=`<section class="card faq" id="faq"><h2 class="big sec">Preguntas frecuentes</h2>
     <details><summary>¿Necesito una app?</summary><p>No. Todo funciona en esta página desde el navegador del celular. Mantén la pantalla encendida mientras corres para que la ruta quede completa.</p></details>
     <details><summary>¿Puedo entrar desde otro celular o computador?</summary><p>Sí. Inicia sesión con tu cédula y tu contraseña y verás tus inscripciones y tus tiempos.</p></details>
     <details><summary>¿Cómo pago la inscripción?</summary><p>Dentro de la página, con Wompi (Bancolombia): tarjeta, PSE o Nequi. Apenas se aprueba el pago quedas inscrito.</p></details>
@@ -160,26 +177,26 @@ function homeView(){
     <details><summary>¿Quién ve mis datos?</summary><p>Tu correo, cédula, celular y dirección solo los ve el organizador. En la clasificación solo aparece tu nombre.</p></details></section>`;
   if(!E.length)return hi+intro+'<div class="card" id="eventos"><h3>Pronto anunciaremos el próximo evento</h3></div>'+como+faq;
   return hi+intro+`<h2 class="big sec" id="eventos">Eventos vigentes</h2><div class="evgrid">${E.map(e=>{const st=e.stages||[],n=st.length,ins=S.parts.filter(p=>joined(p.id,e.id)).length,mine=S.me&&joined(S.me.id,e.id),d=st.filter(x=>S.mine[x.id]?.ended_at).length,op=st.some(isOpen);
-    return`<a class="evcard" href="#${esc(e.id)}" style="--ev:${esc(e.color)}">${medalImg(e)}<div class="evbody"><div class="row" style="margin:0"><span class="pill ev">${e.modalidad==='virtual'?'Virtual':'Presencial'}</span>${op?'<span class="pill ok">Abierto</span>':'<span class="pill">Próximamente</span>'}<span class="pill">${precio(e)?cop(precio(e)):'Gratis'}</span></div>
+    return`<a class="evcard" href="#${esc(e.id)}" style="--ev:${esc(e.color)}"><div class="ev-art"><div class="tag"><span${op?' class="on"':''}>${op?'Abierto':'Próximamente'}</span><span>${e.modalidad==='virtual'?'Virtual':'Presencial'}</span></div><span class="prc">${precio(e)?cop(precio(e)):'Gratis'}</span>${medalImg(e)}</div><div class="evbody">
       <h2>${esc(e.name)}</h2>${e.tagline?`<p class="desc">${esc(e.tagline)}</p>`:''}<p class="note" style="margin:4px 0 0">${evMeta(e)} · ${ins} ${ins===1?'inscrito':'inscritos'}</p>
-      <div class="row">${mine?`<span class="pill ok">${d===n&&n?'¡Completado!':'Inscrito · '+d+' de '+n}</span>${d===n&&n&&e.pide_envio&&!S.envios[e.id]?'<span class="pill warn">Falta tu dirección de envío</span>':''}`:S.me&&inscrito(S.me.id,e.id)?'<span class="pill warn">Pago pendiente</span>':''}<span class="b go">${mine?'Entrar':'Ver evento'}</span></div></div></a>`}).join('')}</div>`+como+tipos+meds+faq;
+      <div class="cta">${mine?`<span class="pill ok">${d===n&&n?'¡Completado!':'Inscrito · '+d+' de '+n}</span>${d===n&&n&&e.pide_envio&&!S.envios[e.id]?'<span class="pill warn">Falta tu dirección de envío</span>':''}`:S.me&&inscrito(S.me.id,e.id)?'<span class="pill warn">Pago pendiente</span>':''}<span class="b go">${mine?'Entrar':'Ver evento'}</span></div></div></a>`}).join('')}</div>`+como+tipos+meds+faq;
 }
 
 const PW=(id,lbl,ac)=>`<label class="f" for="${id}">${lbl}</label><div class="pw"><input id="${id}" type="password" required minlength="6" maxlength="72" autocomplete="${ac}"><button type="button" class="b" data-pw="${id}" aria-label="Mostrar contraseña">Ver</button></div>`;
 function authView(E){
   const m=S.regMode;
   const tabs=`<div class="tabs2" role="group"><button data-reg="new" aria-pressed="${m==='new'}">Crear cuenta</button><button data-reg="old" aria-pressed="${m!=='new'}">Iniciar sesión</button></div>`;
-  if(m==='old')return`<div class="card"><h2 class="big" style="font-size:34px">Iniciar sesión</h2>${tabs}<p class="desc">Entra con tu cédula y tu contraseña, desde cualquier celular o computador.</p>
+  if(m==='old')return`<div class="card auth" id="auth"><h2 class="big" style="font-size:34px">Iniciar sesión</h2>${tabs}<p class="desc">Entra con tu cédula y tu contraseña, desde cualquier celular o computador.</p>
       <form id="login-p"><label class="f" for="lg-ced">Usuario (tu número de cédula)</label><input id="lg-ced" required inputmode="numeric" autocomplete="username" maxlength="20">
       ${PW('lg-pass','Contraseña','current-password')}
       <div class="row"><button class="b go" type="submit">Entrar</button></div></form>
       <p class="note">¿Te inscribiste antes de que hubiera contraseñas? <button class="b" data-reg="rec" style="min-height:36px;padding:2px 12px">Entra con cédula y correo</button><br>¿Olvidaste tu contraseña? Escríbele al organizador para que la restablezca.</p></div>`;
-  if(m==='rec')return`<div class="card"><h2 class="big" style="font-size:34px">Entrar y crear contraseña</h2>${tabs}<p class="desc">Solo para cuentas sin contraseña. Entra con los datos con que te inscribiste y luego crea tu contraseña.</p>
+  if(m==='rec')return`<div class="card auth" id="auth"><h2 class="big" style="font-size:34px">Entrar y crear contraseña</h2>${tabs}<p class="desc">Solo para cuentas sin contraseña. Entra con los datos con que te inscribiste y luego crea tu contraseña.</p>
       <form id="rec"><label class="f" for="rec-ced">Cédula</label><input id="rec-ced" required inputmode="numeric" autocomplete="off">
       <label class="f" for="rec-mail">Correo</label><input id="rec-mail" type="email" required autocomplete="email">
       <div class="row"><button class="b go" type="submit">Entrar</button></div></form></div>`;
   const st=E?.stages||[];
-  return`<div class="card"><h2 class="big" style="font-size:34px">Crea tu cuenta</h2>${tabs}<p class="desc">${E?(st.length===1?esc(evMeta(E))+'.':st.length+' etapas: '+st.map(x=>esc(x.name)).join(', ')+'.')+' Hazlo solo, a tu ritmo. ':''}Con esta cuenta entras a todos los eventos de ${BRAND}, desde cualquier celular o computador.</p>
+  return`<div class="card auth" id="auth"><h2 class="big" style="font-size:34px">Crea tu cuenta</h2>${tabs}<p class="desc">${E?(st.length===1?esc(evMeta(E))+'.':st.length+' etapas: '+st.map(x=>esc(x.name)).join(', ')+'.')+' Hazlo solo, a tu ritmo. ':''}Con esta cuenta entras a todos los eventos de ${BRAND}, desde cualquier celular o computador.</p>
     <form id="reg"><label class="f" for="reg-name">Nombre y apellido</label><input id="reg-name" required autocomplete="name" maxlength="80">
     <label class="f" for="reg-mail">Correo</label><input id="reg-mail" type="email" required autocomplete="email" maxlength="120">
     <label class="f" for="reg-ced">Cédula (será tu usuario)</label><input id="reg-ced" required inputmode="numeric" autocomplete="username" maxlength="20">
@@ -211,7 +228,7 @@ function payBox(E){const pend=inscrito(S.me.id,E.id),P=S.pay[E.id]||{},w=P.waiti
   <div class="row"><button class="b go" data-act="pagar" ${w?'disabled':''}>${fin<=0?'Inscribirme gratis con el código':(pend?'Pagar ':'Inscribirme y pagar ')+cop(fin)}</button>${pend&&!w?'<button class="b" data-act="paycheck">Ya pagué, revisar</button>':''}</div>
   <p class="note">El pago se hace aquí mismo con Wompi (Bancolombia): tarjeta, PSE, Nequi y más.${S.paySandbox?' <b>Modo de pruebas: no se cobra dinero real.</b>':''}</p>
   <p class="note">¿La ventana de pago no abre o muestra un error? <button class="b" data-act="payout" style="min-height:36px;padding:2px 12px" ${w?'disabled':''}>Pagar en la página de Wompi</button></p>`}
-function joinView(E){return`<div class="card joincard">${medalImg(E)}<div><h2 class="big" style="font-size:34px">Únete a ${esc(E.name)}</h2><p class="desc">${esc(evMeta(E))}${E.modalidad==='virtual'?'. Es virtual: corres donde quieras y la página toma tu tiempo y tu ruta.':'.'}</p>
+function joinView(E){return`<div class="card joincard"><div><h2 class="big" style="font-size:34px">Únete a ${esc(E.name)}</h2><p class="desc">${esc(evMeta(E))}${E.modalidad==='virtual'?'. Es virtual: corres donde quieras y la página toma tu tiempo y tu ruta.':'.'}</p>
     ${precio(E)?payBox(E):`<p class="note">Ya tienes tu cuenta de ${BRAND} como <b>${esc(S.me.name)}</b>, así que solo falta un toque.</p><div class="row"><button class="b go" data-act="join">Inscribirme en ${esc(E.name)}</button></div>`}</div></div>
     <p class="note" style="text-align:center">¿No eres ${esc(S.me.name)}? <button class="b" data-act="logout" style="min-height:40px;padding:4px 14px">Cerrar sesión</button></p>`}
 function envioCard(E){
@@ -230,7 +247,7 @@ function envioCard(E){
 function eventMine(E){
   const {t,n}=totals(S.me.id,Object.values(S.mine)),lv=live(),lvEv=lv&&evOfStage(lv),lvOther=lvEv&&lvEv.id!==E.id;
   const G=window.X3G,N=stages().length;
-  return`<div class="hero">${E.medal_url?medalImg(E,'medal sm'):''}<div><div class="big">${esc(S.me.name)}</div><div class="note">${N===1?(n?'Etapa completada':'Aún no has corrido'):n+' de '+N+' etapas completadas'}</div></div><div style="text-align:end"><div class="note">${N===1?'Tu tiempo':'Tiempo total'}</div><div class="total">${fmt(t)}</div></div></div>`+
+  return`<div class="hero"><div><div class="big">${esc(S.me.name)}</div><div class="note">${N===1?(n?'Etapa completada':'Aún no has corrido'):n+' de '+N+' etapas completadas'}</div></div><div style="text-align:end"><div class="note">${N===1?'Tu tiempo':'Tiempo total'}</div><div class="total">${fmt(t)}</div></div></div>`+
   envioCard(E)+(lvOther?`<div class="card"><b>Tienes una etapa en curso en ${esc(lvEv.name)}.</b> <a href="#${esc(lvEv.id)}">Ir a esa etapa</a></div>`:'')+(G&&E.pasaporte?G.widget():'')+(G?G.ads('inicio'):'')+
   stages().map((s,i)=>{const r=S.mine[s.id]||{},running=r.started_at&&!r.ended_at,done=!!r.ended_at,open=isOpen(s);
     let body='';
@@ -405,6 +422,12 @@ document.addEventListener('click',async e=>{
   const rb=e.target.closest('button[data-rank]');if(rb){S.rankStage=rb.dataset.rank;render();return}
   const gb=e.target.closest('button[data-reg]');if(gb){S.regMode=gb.dataset.reg;render();return}
   const pb=e.target.closest('button[data-pw]');if(pb){const i=$(pb.dataset.pw);const show=i.type==='password';i.type=show?'text':'password';pb.textContent=show?'Ocultar':'Ver';pb.setAttribute('aria-label',show?'Ocultar contraseña':'Mostrar contraseña');return}
+  const ac=e.target.closest('#acct');if(ac){const m=$('acct-menu');
+    if(S.me){m.hidden=!m.hidden;ac.setAttribute('aria-expanded',String(!m.hidden));if(!m.hidden)m.querySelector('button')?.focus();return}
+    if((S.tab==='me'&&cur())||S.tab==='home'&&$('auth')){if(toAuth())return}
+    S.homeAuth=true;S.regMode='old';go('home');requestAnimationFrame(toAuth);return}
+  if(!e.target.closest('#acct-menu'))$('acct-menu').hidden=true,$('acct').setAttribute('aria-expanded','false');
+  const fl=e.target.closest('a[data-foot]');if(fl){e.preventDefault();if(fl.dataset.foot==='login'&&!S.me){S.homeAuth=true;S.regMode='old'}go('home');requestAnimationFrame(()=>fl.dataset.foot==='faq'?$('faq')?.scrollIntoView({behavior:'smooth'}):toAuth());return}
   const tb=e.target.closest('nav button');if(tb){go(tb.dataset.tab);if(S.tab!=='admin')load();return}
   const ab=e.target.closest('button[data-adev]');if(ab){S.adEv=ab.dataset.adev;S.editStages=null;render();return}
   const b=e.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act,sid=b.dataset.s;
@@ -419,10 +442,12 @@ document.addEventListener('click',async e=>{
     else if(a==='logout'){if(live()){toast('Termina o cancela la etapa en curso antes de salir.');b.disabled=false;return}S.me=null;S.mine={};S.hasPass=null;S.showPw=false;S.homeAuth=false;S.regMode='old';ls.set('x3-me',null);render()}
     else if(a==='ok'){const {error}=await sb.from('runs').update({ok:b.dataset.v==='1'}).eq('participant_id',b.dataset.u).eq('stage',sid);if(error)throw error;await loadAdmin();render()}
     else if(a==='showlogin'){S.homeAuth=!S.homeAuth;S.regMode='old';render()}
-    else if(a==='pwopen'){S.showPw=true;render()}
+    else if(a==='pwopen'){S.showPw=true;$('acct-menu').hidden=true;if(S.tab!=='home'&&!(S.tab==='me'&&cur()))go('home');else render();requestAnimationFrame(()=>$('setpw')?.scrollIntoView({behavior:'smooth',block:'center'}))}
     else if(a==='pwclose'){S.showPw=false;render()}
     else if(a==='resetpw'){await rpc('admin_reset_password',{p_pid:b.dataset.u});await loadAdmin();render();toast('Contraseña borrada. Esa persona entra con cédula y correo y crea una nueva.')}
     else if(a==='pagar'){await pagar(S.ev)}
+    else if(a==='acct-home'){$('acct-menu').hidden=true;go('home')}
+    else if(a==='tojoin'){if(S.tab!=='me')go('me');requestAnimationFrame(toAuth)}
     else if(a==='toevents'){$('eventos')?.scrollIntoView({behavior:'smooth'})}
     else if(a==='codquitar'){delete S.code[S.ev];render()}
     else if(a==='envedit'){S.envEdit[S.ev]=true;render()}
@@ -458,7 +483,7 @@ document.addEventListener('submit',async e=>{
     if(f.id==='reg'){if(!$('reg-ok').checked){toast(ERR.falta_autorizacion);return}
       if($('reg-pass').value!==$('reg-pass2').value){toast('Las contraseñas no coinciden.');return}
       const r=await rpc('register',{p_name:$('reg-name').value,p_email:$('reg-mail').value,p_ced:$('reg-ced').value,p_cel:$('reg-cel').value,p_pass:$('reg-pass').value,p_consent:true});S.hasPass=true;S.homeAuth=false;
-      S.me=r;ls.set('x3-me',r);if(S.ev)await rpc('join_event',{...who(),p_event:S.ev}).catch(console.warn);document.activeElement?.blur();await load();toast('¡Inscrito! Ya puedes iniciar tu etapa.')}
+      S.me=r;ls.set('x3-me',r);if(S.ev)await rpc('join_event',{...who(),p_event:S.ev}).catch(console.warn);document.activeElement?.blur();await load();window.scrollTo({top:0,behavior:'smooth'});toast('¡Inscrito! Ya puedes iniciar tu etapa.')}
     else if(f.id==='codigo'){const c=$('cod-in').value.trim();if(!c){delete S.code[S.ev];render();return}
       const r=await rpc('probar_codigo',{p_event:S.ev,p_codigo:c});S.code[S.ev]=r;render();toast(r.final<=0?'¡Código aplicado! La inscripción te queda gratis.':'Código aplicado: −'+cop(r.descuento))}
     else if(f.id==='envio'){const ev=f.dataset.ev;await rpc('guardar_envio',{...who(),p_event:ev,p_nombre:$('en-nom').value,p_direccion:$('en-dir').value,p_barrio:$('en-bar').value,p_ciudad:$('en-ciu').value,p_departamento:$('en-dep').value,p_telefono:$('en-tel').value,p_notas:$('en-not').value});
@@ -468,7 +493,7 @@ document.addEventListener('submit',async e=>{
       if(val<=0||(tipo==='pct'&&val>100)){toast('Revisa el valor del descuento.');return}
       const {error}=await sb.from('descuentos').insert({codigo:cod,tipo,valor:val,usos_max:mx,vence:ve,event_id:ev});if(error)throw new Error(/duplicate/.test(error.message)?'codigo_repetido':error.message);await loadAdmin();render();toast('Código '+cod+' creado')}
     else if(f.id==='login-p'){const r=await rpc('login',{p_ced:$('lg-ced').value,p_pass:$('lg-pass').value});if(r?.error)throw new Error(r.error);
-      S.me={id:r.id,secret:r.secret,name:r.name};S.hasPass=true;S.homeAuth=false;ls.set('x3-me',S.me);document.activeElement?.blur();await load();toast('¡Hola de nuevo, '+r.name+'!')}
+      S.me={id:r.id,secret:r.secret,name:r.name};S.hasPass=true;S.homeAuth=false;ls.set('x3-me',S.me);document.activeElement?.blur();await load();window.scrollTo({top:0,behavior:'smooth'});toast('¡Hola de nuevo, '+r.name+'!')}
     else if(f.id==='setpw'){if($('sp-pass').value!==$('sp-pass2').value){toast('Las contraseñas no coinciden.');return}
       await rpc('set_password',{...who(),p_pass:$('sp-pass').value});S.hasPass=true;S.showPw=false;render();toast('Contraseña guardada. Ya puedes entrar con tu cédula y contraseña.')}
     else if(f.id==='rec'){const r=await rpc('recover',{p_ced:$('rec-ced').value,p_email:$('rec-mail').value});S.hasPass=false;S.homeAuth=false;r.has_pass=undefined;S.me=r;ls.set('x3-me',r);document.activeElement?.blur();await load();toast('¡Hola de nuevo, '+r.name+'!')}
@@ -496,6 +521,7 @@ document.addEventListener('change',async e=>{const i=e.target;if(!i.matches('inp
   i.value=''});
 
 async function checkAdmin(){const {data}=await sb.auth.getSession();if(!data?.session){S.admin=false;return}const r=await sb.rpc('is_admin');S.admin=r.data===true;if(S.admin){await loadAdmin();$('tab-admin').hidden=false}}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('acct-menu').hidden){$('acct-menu').hidden=true;$('acct').setAttribute('aria-expanded','false');$('acct').focus()}});
 addEventListener('hashchange',()=>{route();render();window.scrollTo(0,0)});
 
 window.X3={S,sb,fmt,toast,rpc,who,stages:passStages,ms,kmOf,render,errMsg,load,go,passEv};
