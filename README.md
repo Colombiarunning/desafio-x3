@@ -1,6 +1,11 @@
-# Desafío X3
+# Colombia Running
 
-Página web para desafíos deportivos por etapas (Calera, Guadalupe y El Vino).
+Página web de eventos deportivos de Colombia Running, presenciales y virtuales. Cada evento tiene sus etapas, su color y su medalla: hoy están el **Desafío X3** (Calera, Guadalupe y El Vino) y **Navirunner 5K** (virtual).
+
+- La portada lista los eventos visibles. Cada evento tiene su enlace: `/#navirunner`, `/#x3`, y su clasificación en `/#navirunner/clasificacion`.
+- El corredor crea una sola cuenta (nombre, correo, cédula, celular y contraseña; su usuario es la cédula) e inicia sesión desde cualquier dispositivo y se une a cada evento con un toque.
+- En `/#organizar` se elige el evento, se crean eventos nuevos (quedan ocultos hasta marcar "Visible"), se sube la imagen de la medalla y se configuran las etapas.
+- El pasaporte de puntos funciona con los eventos marcados con `pasaporte` (el Desafío X3).
 
 - Los participantes se inscriben con nombre, correo y cédula, y autorizan el tratamiento de sus datos.
 - Cada etapa está **bloqueada** hasta que el organizador la habilita o llega su fecha de apertura.
@@ -9,6 +14,8 @@ Página web para desafíos deportivos por etapas (Calera, Guadalupe y El Vino).
 - **Detener y guardar** muestra "¡FELICITACIONES! CUMPLISTE LA ETAPA", con la opción de agregar una foto.
 - Hay clasificación general y por etapa. Públicamente solo se ven el nombre, el tiempo y los km en vivo de quien está corriendo.
 - **Mapa en vivo** en el panel del organizador: posición y km de todos los que tienen una etapa en curso. Se actualiza cada 10 segundos. Solo el organizador ve las ubicaciones.
+- **Pasaporte X3** (`/#pasaporte`): puntos por temporada, medalla virtual por piezas, catálogo de premios con stock, canje 100% puntos o puntos + dinero, códigos de check-in e historias para Instagram/WhatsApp con la foto del corredor.
+- **Publicidad**: banners de patrocinadores en Mi desafío, Clasificación y Pasaporte, y logo de patrocinador en las historias, con conteo de vistas y clics.
 - El panel del organizador está en `/#organizar`. Ahí se configuran las etapas, se ven correo, cédula, fotos y rutas, se validan etapas y se descarga un CSV.
 
 ## Archivos
@@ -20,6 +27,24 @@ Página web para desafíos deportivos por etapas (Calera, Guadalupe y El Vino).
 | `config.js` | La URL y la clave pública de Supabase |
 | `supabase/schema.sql` | Tablas, permisos, funciones y almacenamiento de fotos (todo junto) |
 | `supabase/002_mapa_en_vivo.sql` | Solo el cambio del mapa en vivo, para proyectos ya creados |
+| `supabase/004_multievento.sql` | Varios eventos, inscripción por evento y medalla por evento. Ejecútalo después de `003` |
+| `supabase/005_celular.sql` | Celular obligatorio en la inscripción. Ejecútalo después de `004` |
+| `supabase/006_contrasena.sql` | Cuenta con usuario (cédula) y contraseña cifrada, bloqueo tras 5 intentos y restablecer desde el panel. Ejecútalo después de `005` |
+| `supabase/007_pagos_wompi.sql` | Precio por evento, pagos y confirmación de Wompi. Ejecútalo después de `006` |
+| `supabase/008_precio_obligatorio.sql` | Al poner precio a un evento, todos los inscritos sin pago quedan con pago pendiente |
+| `supabase/009_descuentos_envios.sql` | Códigos de descuento (porcentaje o pesos, límite de usos y vencimiento) y dirección de envío del premio al terminar un evento |
+| `supabase/functions/wompi/` | Función de Supabase que firma los pagos y recibe los eventos de Wompi |
+| `medallas/` | Imágenes de medallas que vienen con la página |
+| `supabase/003_gamificacion.sql` | Puntos, medalla virtual, premios, canjes, check-in y publicidad. Ejecútalo después de `schema.sql` |
+| `gam.js`, `gam.css` | Pantallas del pasaporte, la medalla, el catálogo, las historias y el panel de premios |
+
+## Puntos y medalla virtual
+
+- Los puntos se suman solos cuando el organizador **valida** una etapa: +100 y una pieza de la medalla. Con todas las etapas validadas: +200 de bono y la medalla dorada Finisher.
+- Bonos extra desde el panel o con un código de check-in: salida grupal +30, evidencia/checkpoint +20. Cada bono se gana una sola vez por etapa.
+- Los puntos son de la temporada activa. Al pasar la fecha "Redimir hasta", o al tocar "Cerrar temporada", el saldo sin usar expira.
+- Cada premio tiene stock; el descuento es atómico en la base de datos y el botón se bloquea en 0.
+- Copago: el corredor usa puntos como descuento (1 punto = $100 por defecto) y queda "pendiente de pago". El organizador lo marca como pagado. Si no paga en 48 h, se cancela solo y devuelve stock y puntos. Aún no hay pasarela de pago conectada.
 
 ## Puesta en marcha
 
@@ -55,3 +80,16 @@ Cada cambio que se suba a GitHub se publica solo en Vercel.
 - El GPS del navegador necesita que la pantalla siga encendida y la página abierta. La app pide al celular que no apague la pantalla mientras corre una etapa. Si el participante bloquea el teléfono, la ruta puede quedar cortada, pero el tiempo sí queda bien.
 - Si alguien cambia de celular, entra con **Ya me inscribí**, usando su cédula y su correo.
 - Para borrar un participante, hazlo en Supabase: **Table Editor**, tabla `participants`, borrar la fila. Sus tiempos y datos se borran con él.
+
+## Pagos con Wompi
+
+1. En el panel de Organizar pon el **Precio** del evento (vacío = gratis). En un evento con precio, el corredor paga dentro de la página con el widget de Wompi y queda inscrito cuando Wompi aprueba el pago. Sin pago aprobado no puede iniciar etapas. Si pones precio a un evento que ya tiene inscritos, todos quedan con pago pendiente hasta que paguen (o los marques a mano). Desde el panel también puedes marcar un pago a mano (efectivo o transferencia).
+2. En Supabase, publica la función `supabase/functions/wompi` con **Verify JWT apagado** (Wompi la llama sin sesión).
+3. En Supabase > Edge Functions > Secrets crea:
+   - `WOMPI_PUBLIC_KEY`: la llave pública (`pub_test_...` para pruebas, `pub_prod_...` para cobros reales).
+   - `WOMPI_INTEGRITY_SECRET`: el secreto de **Integridad** (panel de Wompi > Desarrolladores).
+   - `WOMPI_EVENTS_SECRET`: el secreto de **Eventos** (mismo lugar).
+   - `WOMPI_PRIVATE_KEY` (opcional): la llave privada, para confirmar el pago apenas el corredor cierra el widget.
+   Las llaves secretas nunca van en la página ni en la base de datos.
+4. En el panel de Wompi > Desarrolladores, en **URL de eventos**, pon `https://<tu-proyecto>.supabase.co/functions/v1/wompi` (una para pruebas y otra para producción).
+5. Para cobrar de verdad, cambia los cuatro secretos por los de producción. La página detecta sola si está en modo de pruebas.
