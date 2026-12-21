@@ -93,3 +93,11 @@ Cada cambio que se suba a GitHub se publica solo en Vercel.
    Las llaves secretas nunca van en la página ni en la base de datos.
 4. En el panel de Wompi > Desarrolladores, en **URL de eventos**, pon `https://<tu-proyecto>.supabase.co/functions/v1/wompi` (una para pruebas y otra para producción).
 5. Para cobrar de verdad, cambia los cuatro secretos por los de producción. La página detecta sola si está en modo de pruebas.
+
+## Inscripción rápida y correo de confirmación (010_inscripcion_rapida.sql)
+
+- En eventos con `registro_simple` (Navirunner) el formulario pide nombre, correo, celular, cédula, ciudad y dirección, y lleva directo al pago. La cédula queda como usuario; la contraseña se crea después de pagar o desde el enlace del correo. La dirección queda guardada como dirección de envío, así que no se pide al terminar.
+- Quien ya se inscribió vuelve a entrar escribiendo la misma cédula y el mismo correo, o con el enlace "Entrar a mi reto" del correo.
+- La página del evento muestra la lista pública de inscritos (solo nombres).
+- Correo de confirmación: lo envía la función `wompi` con [Resend](https://resend.com) cuando el pago queda aprobado (o con un código del 100 %), una sola vez por inscripción. Secretos en Supabase → Edge Functions → Secrets: `RESEND_API_KEY`, `CORREO_REMITENTE` (ej. `Colombia Running <inscripciones@colombiarunning.com>`, dominio verificado en Resend) y opcional `SITE_URL` (por defecto https://colombiarunning.com). Sin `RESEND_API_KEY` no se envía correo y todo lo demás funciona igual.
+- Orden: correr 010 en Supabase, desplegar la función `wompi`, luego publicar la página.
