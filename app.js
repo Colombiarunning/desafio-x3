@@ -120,7 +120,12 @@ function render(){
   $('live').hidden=!(S.tab==='admin'&&S.admin);if(!$('live').hidden)drawMap();
   tick();
 }
-function soft(){const a=document.activeElement;if(a&&a.matches('input:not([type=file]):not([type=checkbox]),textarea,select')&&$('view').contains(a)){clearTimeout(soft.t);soft.t=setTimeout(soft,1500);return}render()}
+/* Refresco en segundo plano: no debe borrar lo que la persona está escribiendo */
+function soft(){const a=document.activeElement;if(a&&a.matches('input:not([type=file]):not([type=checkbox]),textarea,select')&&$('view').contains(a)){clearTimeout(soft.t);soft.t=setTimeout(soft,1500);return}
+  const keep={};$('view').querySelectorAll('input[id]:not([type=file]),textarea[id],select[id]').forEach(i=>{keep[i.id]=i.type==='checkbox'?{c:i.checked,d:i.defaultChecked}:{v:i.value,d:i.defaultValue,t:i.type}});
+  render();
+  for(const id in keep){const i=document.getElementById(id),k=keep[id];if(!i||!$('view').contains(i))continue;
+    if(i.type==='checkbox'){if(k.c!==k.d)i.checked=k.c}else{if(k.v!==k.d&&k.v!==i.value)i.value=k.v;if(k.t==='text'&&i.type==='password'){i.type='text';const b=document.querySelector('[data-pw="'+id+'"]');if(b)b.textContent='Ocultar'}}}}
 
 function progHtml(s){if(S.gpsMsg)return'';const d=dist(track)/1000,T=kmOf(s);return`<div class="prog" id="prog-${esc(s.id)}">${T?`<div class="bar"><i style="width:${Math.min(100,d/T*100).toFixed(1)}%"></i></div>`:''}<p>Llevas <b data-km>${d.toFixed(2)} km</b>${T?` · Faltan <b data-left>${Math.max(0,T-d).toFixed(2)} km</b>`:''}</p></div>`}
 function updProg(sid){const box=$('prog-'+sid);if(!box)return;const s=stages().find(x=>x.id===sid),d=dist(track)/1000,T=kmOf(s);box.querySelector('[data-km]').textContent=d.toFixed(2)+' km';if(T){box.querySelector('[data-left]').textContent=Math.max(0,T-d).toFixed(2)+' km';box.querySelector('.bar i').style.width=Math.min(100,d/T*100).toFixed(1)+'%'}}
