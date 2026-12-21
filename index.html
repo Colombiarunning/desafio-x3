@@ -63,6 +63,8 @@ tr.first td{font-weight:700}
 .edit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}.edit .row{grid-column:1/-1;margin:0}
 @media(max-width:600px){.edit{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 .price{font-size:20px;margin:8px 0}.price b{font:800 30px 'Barlow Condensed',sans-serif}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:520px){.two{grid-template-columns:1fr}}
+.desc-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-items:end;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.desc-form label{display:grid;gap:4px;font-weight:600;font-size:14px}.desc-form label.chk{display:flex}
 .pw{display:flex;gap:8px}.pw input{flex:1}.pw .b{min-height:44px;padding:6px 14px}
 .brand{display:inline-block;color:#fff;text-decoration:none;font:700 14px/1 Barlow,sans-serif;letter-spacing:.06em;opacity:.9;margin-bottom:6px;padding:6px 0}.brand:hover{opacity:1;text-decoration:underline}
 .evgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:14px}
@@ -93,12 +95,12 @@ tr.first td{font-weight:700}
   </nav>
 </div></header>
 <main class="wrap"><section class="card" id="live" hidden><div class="row" style="justify-content:space-between;margin:0 0 8px"><div><h2 class="big" style="font-size:32px">En vivo</h2><p class="note" id="live-n" style="margin:0"></p></div><button class="b" id="live-fit">Ver a todos</button></div><div id="map" style="height:min(60vh,460px);border-radius:12px;overflow:hidden;background:var(--line)"></div><ul id="live-list" style="padding-left:18px;margin:10px 0 0"></ul><p class="note">Se actualiza cada 10 segundos. Si un celular se bloquea, deja de enviar su posición y aparece en gris.</p></section><div id="view"><div class="card">Cargando…</div></div></main>
-<div class="modal" id="modal" hidden><div class="congrats" role="dialog" aria-modal="true" aria-labelledby="cg-t"><h2 id="cg-t">¡FELICITACIONES!</h2><p style="font-size:20px;font-weight:600">CUMPLISTE LA ETAPA</p><img id="cg-medal" class="cg-medal" alt="Tu medalla" hidden><p id="cg-stage" style="font:800 28px 'Barlow Condensed',sans-serif"></p><div class="total" id="cg-time"></div><p class="note" style="color:#fff">Si quieres, agrega una foto de recuerdo o de prueba.</p><div class="row" style="justify-content:center"><label class="b w"><input class="sr" type="file" accept="image/*" capture="environment" id="cg-file">Agregar foto</label><button class="b w" id="cg-story" data-g="story">Historia para Instagram</button><button class="b" id="cg-close">Cerrar</button></div><p class="note" id="cg-pts" style="color:#fff">Tu pieza de la medalla virtual y tus puntos se activan cuando el organizador valide la etapa.</p></div></div>
+<div class="modal" id="modal" hidden><div class="congrats" role="dialog" aria-modal="true" aria-labelledby="cg-t"><h2 id="cg-t">¡FELICITACIONES!</h2><p style="font-size:20px;font-weight:600">CUMPLISTE LA ETAPA</p><img id="cg-medal" class="cg-medal" alt="Tu medalla" hidden><p id="cg-stage" style="font:800 28px 'Barlow Condensed',sans-serif"></p><div class="total" id="cg-time"></div><p class="note" style="color:#fff">Si quieres, agrega una foto de recuerdo o de prueba.</p><div class="row" style="justify-content:center"><label class="b w"><input class="sr" type="file" accept="image/*" capture="environment" id="cg-file">Agregar foto</label><button class="b w" id="cg-story" data-g="story">Historia para Instagram</button><button class="b" id="cg-close">Cerrar</button></div><div id="cg-envio" hidden style="background:rgba(255,255,255,.15);border-radius:14px;padding:12px;margin:10px 0"><p id="cg-envio-t" style="margin:0 0 8px;font-weight:600"></p><button class="b w" id="cg-envio-b">Dejar mi dirección de envío</button></div><p class="note" id="cg-pts" style="color:#fff">Tu pieza de la medalla virtual y tus puntos se activan cuando el organizador valide la etapa.</p></div></div>
 <div class="toast" id="toast" role="status"></div>
 <link rel="stylesheet" href="gam.css?v=1">
 <script src="config.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script src="gam.js?v=2"></script>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

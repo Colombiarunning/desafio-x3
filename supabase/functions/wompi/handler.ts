@@ -60,8 +60,11 @@ export function makeHandler(rpc: Rpc, rawEnv: Env, fetchFn: typeof fetch = fetch
       if (/^(test|prod)_integrity_/.test(integ) && !integ.startsWith(`${MODO}_integrity_`)) {
         return json({ error: "llaves_de_distinto_ambiente" }, 503);
       }
-      const { data, error } = await rpc("pago_crear", { p_id: body.p_id, p_secret: body.p_secret, p_event: body.p_event });
+      const args: Record<string, unknown> = { p_id: body.p_id, p_secret: body.p_secret, p_event: body.p_event };
+      if (typeof body.p_codigo === "string" && body.p_codigo.trim()) args.p_codigo = body.p_codigo.trim().slice(0, 40);
+      const { data, error } = await rpc("pago_crear", args);
       if (error) return json({ error: errCode(error) }, 400);
+      if (data?.gratis) return json({ gratis: true, codigo: data.codigo });  // el código cubre el 100%
       const firma = await sha256(`${data.reference}${data.amount_in_cents}${data.currency}${integ}`);
       return json({
         publicKey: PUB, reference: data.reference, amountInCents: data.amount_in_cents, currency: data.currency,

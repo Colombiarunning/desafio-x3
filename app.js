@@ -6,14 +6,14 @@ const fmt=ms=>{if(ms==null||isNaN(ms))return'—';ms=Math.max(0,ms);const s=Math
 const km=m=>m?(m/1000).toFixed(2)+' km':'';
 const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const ERR={etapa_bloqueada:'Esta etapa todavía está bloqueada.',etapa_ya_cumplida:'Ya cumpliste esta etapa.',otra_etapa_en_curso:'Tienes otra etapa en curso. Termínala primero.',no_autorizado:'Tu sesión no es válida. Recupera tu inscripción con tu cédula y correo.',cedula_ya_inscrita:'Esa cédula ya está inscrita. Usa "Ya me inscribí" para entrar.',correo_invalido:'Revisa el correo.',pago_pendiente:'Primero completa el pago de la inscripción.',pagos_no_configurados:'Los pagos en línea aún no están activos. Escríbele al organizador.',ya_pagado:'Ya pagaste este evento.',llaves_de_distinto_ambiente:'Las llaves de Wompi no coinciden (pruebas y producción mezcladas). Escríbele al organizador.',wompi_no_carga:'No se pudo abrir Wompi. Prueba con "Pagar en la página de Wompi".',evento_gratis:'Este evento es gratis.',contrasena_corta:'La contraseña debe tener al menos 6 caracteres.',credenciales_invalidas:'Cédula o contraseña incorrecta.',cuenta_bloqueada:'Demasiados intentos. Espera 15 minutos e inténtalo de nuevo.',sin_contrasena:'Esta cuenta aún no tiene contraseña. Usa "Entra con cédula y correo" para crearla.',usa_contrasena:'Esta cuenta ya tiene contraseña. Entra con tu cédula y contraseña.',celular_invalido:'Revisa el celular: solo números, entre 7 y 15 dígitos.',nombre_invalido:'Escribe tu nombre completo.',falta_autorizacion:'Debes aceptar el tratamiento de datos.',no_encontrado:'No encontramos una inscripción con esa cédula y correo.',etapa_no_iniciada:'La etapa no estaba iniciada.',agotado:'Este premio se agotó.',saldo_insuficiente:'No te alcanzan los puntos.',canje_cerrado:'El canje de puntos está cerrado para esta temporada.',limite_por_persona:'Ya canjeaste este premio el máximo de veces.',premio_no_existe:'Este premio ya no está disponible.',codigo_invalido:'Ese código no existe o ya venció.',codigo_ya_usado:'Ya usaste un código de este tipo para esta etapa.',bono_ya_asignado:'Ese corredor ya tiene este bono en esta etapa.',bono_invalido:'Revisa el tipo de bono y los puntos.',modalidad_invalida:'Ese premio no admite esa forma de canje.',evento_no_existe:'Este evento ya no está disponible.',etapa_repetida:'Hay dos etapas con el mismo código. Recarga la página e inténtalo de nuevo.',etapa_sin_id:'Una etapa quedó sin código. Recarga la página.',duplicate:'Ya existe un evento con ese nombre.'};
+const ERR={etapa_bloqueada:'Esta etapa todavía está bloqueada.',etapa_ya_cumplida:'Ya cumpliste esta etapa.',otra_etapa_en_curso:'Tienes otra etapa en curso. Termínala primero.',no_autorizado:'Tu sesión no es válida. Recupera tu inscripción con tu cédula y correo.',cedula_ya_inscrita:'Esa cédula ya está inscrita. Usa "Ya me inscribí" para entrar.',correo_invalido:'Revisa el correo.',pago_pendiente:'Primero completa el pago de la inscripción.',pagos_no_configurados:'Los pagos en línea aún no están activos. Escríbele al organizador.',ya_pagado:'Ya pagaste este evento.',llaves_de_distinto_ambiente:'Las llaves de Wompi no coinciden (pruebas y producción mezcladas). Escríbele al organizador.',wompi_no_carga:'No se pudo abrir Wompi. Prueba con "Pagar en la página de Wompi".',evento_gratis:'Este evento es gratis.',codigo_invalido:'Ese código no existe, ya venció o se agotó.',codigo_repetido:'Ya existe un código con ese nombre.',direccion_incompleta:'Escribe la dirección y la ciudad.',evento_no_completado:'Primero termina el reto.',envio_ya_despachado:'Tu envío ya salió; para cambios escríbele al organizador.',contrasena_corta:'La contraseña debe tener al menos 6 caracteres.',credenciales_invalidas:'Cédula o contraseña incorrecta.',cuenta_bloqueada:'Demasiados intentos. Espera 15 minutos e inténtalo de nuevo.',sin_contrasena:'Esta cuenta aún no tiene contraseña. Usa "Entra con cédula y correo" para crearla.',usa_contrasena:'Esta cuenta ya tiene contraseña. Entra con tu cédula y contraseña.',celular_invalido:'Revisa el celular: solo números, entre 7 y 15 dígitos.',nombre_invalido:'Escribe tu nombre completo.',falta_autorizacion:'Debes aceptar el tratamiento de datos.',no_encontrado:'No encontramos una inscripción con esa cédula y correo.',etapa_no_iniciada:'La etapa no estaba iniciada.',agotado:'Este premio se agotó.',saldo_insuficiente:'No te alcanzan los puntos.',canje_cerrado:'El canje de puntos está cerrado para esta temporada.',limite_por_persona:'Ya canjeaste este premio el máximo de veces.',premio_no_existe:'Este premio ya no está disponible.',codigo_invalido:'Ese código no existe o ya venció.',codigo_ya_usado:'Ya usaste un código de este tipo para esta etapa.',bono_ya_asignado:'Ese corredor ya tiene este bono en esta etapa.',bono_invalido:'Revisa el tipo de bono y los puntos.',modalidad_invalida:'Ese premio no admite esa forma de canje.',evento_no_existe:'Este evento ya no está disponible.',etapa_repetida:'Hay dos etapas con el mismo código. Recarga la página e inténtalo de nuevo.',etapa_sin_id:'Una etapa quedó sin código. Recarga la página.',duplicate:'Ya existe un evento con ese nombre.'};
 const errMsg=e=>{const m=String(e?.message||e||'');for(const k in ERR)if(m.includes(k))return ERR[k];if(/fetch|network/i.test(m))return'Sin conexión. Revisa tu internet e inténtalo de nuevo.';return'Algo falló. Inténtalo de nuevo.'};
 
 const C=window.X3_CONFIG||{};
 const configured=C.supabaseUrl&&!/PEGA_AQUI/.test(C.supabaseUrl)&&C.supabaseAnonKey&&!/PEGA_AQUI/.test(C.supabaseAnonKey);
 const sb=configured&&window.supabase?window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey):null;
 
-const S={live:{},livePos:[],tab:'home',ev:null,events:[],ins:[],adEv:null,newEv:'',pay:{},paySandbox:false,cfg:null,parts:[],runs:[],me:ls.get('x3-me',null),mine:{},offset:ls.get('x3-offset',0),admin:false,ad:null,urls:{},rankStage:'all',editStages:null,gpsMsg:'',regMode:'new',loaded:false,preview:{}};
+const S={live:{},livePos:[],tab:'home',ev:null,events:[],ins:[],adEv:null,newEv:'',pay:{},envios:{},envEdit:{},code:{},adEnv:[],adDesc:[],paySandbox:false,cfg:null,parts:[],runs:[],me:ls.get('x3-me',null),mine:{},offset:ls.get('x3-offset',0),admin:false,ad:null,urls:{},rankStage:'all',editStages:null,gpsMsg:'',regMode:'new',loaded:false,preview:{}};
 let watch=null,track=[],lock=null,cgStage=null;
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -31,6 +31,7 @@ const cop=n=>'$ '+Number(n||0).toLocaleString('es-CO');
 const inscrito=(pid,eid)=>S.ins.some(x=>x.participant_id===pid&&x.event_id===eid);
 const joined=(pid,eid)=>S.ins.some(x=>x.participant_id===pid&&x.event_id===eid&&x.pagada!==false)||!precio(evById(eid))&&S.runs.some(r=>r.participant_id===pid&&(evById(eid)?.stages||[]).some(s=>s.id===r.stage));
 const slug=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,34)||'evento';
+const evDone=e=>(e?.stages||[]).length>0&&(e.stages||[]).every(s=>S.mine[s.id]?.ended_at);
 const evKm=e=>(e?.stages||[]).reduce((a,s)=>a+kmOf(s),0);
 /* Rutas: #  (portada) · #navirunner · #navirunner/clasificacion · #pasaporte · #organizar */
 function route(){const h=decodeURIComponent(location.hash.replace(/^#\/?/,''));
@@ -63,7 +64,8 @@ async function load(){
     const lk=await sb.rpc('live_km');S.live={};(lk.data||[]).forEach(x=>S.live[x.participant_id]=x);
     if(S.me){const m=await sb.rpc('my_runs',{p_id:S.me.id,p_secret:S.me.secret});
       if(m.error){if(String(m.error.message).includes('no_autorizado')){S.me=null;ls.set('x3-me',null)}}
-      else{S.mine={};(m.data||[]).forEach(x=>S.mine[x.stage]=x);const c=await sb.rpc('mi_cuenta',{p_id:S.me.id,p_secret:S.me.secret});if(!c.error&&c.data)S.hasPass=!!c.data.has_pass}}
+      else{S.mine={};(m.data||[]).forEach(x=>S.mine[x.stage]=x);const c=await sb.rpc('mi_cuenta',{p_id:S.me.id,p_secret:S.me.secret});if(!c.error&&c.data)S.hasPass=!!c.data.has_pass;
+      for(const e of evs().filter(e=>e.pide_envio&&evDone(e))){const r=await sb.rpc('mi_envio',{p_id:S.me.id,p_secret:S.me.secret,p_event:e.id});if(!r.error)S.envios[e.id]=r.data||null}}}
     if(S.admin)await loadAdmin();
     if(window.X3G)await window.X3G.load();
     S.loaded=true;S.err='';setTimeout(autoCheck,0);
@@ -71,7 +73,7 @@ async function load(){
   const lv=live();if(lv&&watch==null)startGps(lv);
   soft();
 }
-async function loadAdmin(){const {data,error}=await sb.rpc('admin_list');if(error){S.admin=false;return}S.ad=data;if(window.X3G)await window.X3G.loadAdmin();
+async function loadAdmin(){const {data,error}=await sb.rpc('admin_list');if(error){S.admin=false;return}S.ad=data;{const [en,de]=await Promise.all([sb.from('envios').select('*').order('created_at'),sb.from('descuentos').select('*').order('created_at')]);S.adEnv=en.data||[];S.adDesc=de.data||[]}if(window.X3G)await window.X3G.loadAdmin();
   const lp=await sb.from('live_positions').select('*');S.livePos=lp.data||[];drawMap();
   const paths=(data.runs||[]).map(r=>r.photo).filter(p=>p&&!S.urls[p]);
   if(paths.length){const {data:u}=await sb.storage.from('fotos').createSignedUrls(paths,3600);(u||[]).forEach(x=>{if(x.signedUrl&&x.path)S.urls[x.path]=x.signedUrl})}}
@@ -183,18 +185,33 @@ function payBox(E){const pend=inscrito(S.me.id,E.id),P=S.pay[E.id]||{},w=P.waiti
     :P.estado==='DECLINED'?'<p class="note"><b>El pago fue rechazado.</b> Puedes intentarlo de nuevo con otro medio.</p>'
     :P.estado==='ERROR'||P.estado==='VOIDED'?'<p class="note"><b>El pago no se completó.</b> Puedes intentarlo de nuevo.</p>'
     :P.estado==='PENDING'?'<p class="note"><b>Tu pago está en proceso.</b> Cuando Wompi lo apruebe quedas inscrito; puedes volver más tarde.</p>':'';
-  return`<p class="price">Inscripción: <b>${cop(precio(E))}</b></p>${pend?'<p class="note"><span class="pill warn">Pago pendiente</span> Tu cupo queda listo cuando se apruebe el pago.</p>':''}${msg}
-  <div class="row"><button class="b go" data-act="pagar" ${w?'disabled':''}>${pend?'Pagar ':'Inscribirme y pagar '}${cop(precio(E))}</button>${pend&&!w?'<button class="b" data-act="paycheck">Ya pagué, revisar</button>':''}</div>
+  const C=S.code[E.id],fin=C?.final??precio(E);
+  return`<p class="price">Inscripción: ${C&&C.descuento?`<s>${cop(C.precio)}</s> `:''}<b>${cop(fin)}</b>${C&&C.descuento?` <span class="pill ok">Código ${esc(C.codigo)}: −${cop(C.descuento)}</span>`:''}</p>
+  <form id="codigo" class="row" style="margin:4px 0 8px"><label class="sr" for="cod-in">Código de descuento</label><input id="cod-in" placeholder="¿Tienes un código de descuento?" maxlength="30" autocapitalize="characters" style="flex:1 1 12em;text-transform:uppercase" value="${esc(C?.codigo||'')}"><button class="b" type="submit">Aplicar</button>${C?'<button type="button" class="b" data-act="codquitar">Quitar</button>':''}</form>${pend?'<p class="note"><span class="pill warn">Pago pendiente</span> Tu cupo queda listo cuando se apruebe el pago.</p>':''}${msg}
+  <div class="row"><button class="b go" data-act="pagar" ${w?'disabled':''}>${fin<=0?'Inscribirme gratis con el código':(pend?'Pagar ':'Inscribirme y pagar ')+cop(fin)}</button>${pend&&!w?'<button class="b" data-act="paycheck">Ya pagué, revisar</button>':''}</div>
   <p class="note">El pago se hace aquí mismo con Wompi (Bancolombia): tarjeta, PSE, Nequi y más.${S.paySandbox?' <b>Modo de pruebas: no se cobra dinero real.</b>':''}</p>
   <p class="note">¿La ventana de pago no abre o muestra un error? <button class="b" data-act="payout" style="min-height:36px;padding:2px 12px" ${w?'disabled':''}>Pagar en la página de Wompi</button></p>`}
 function joinView(E){return`<div class="card joincard">${medalImg(E)}<div><h2 class="big" style="font-size:34px">Únete a ${esc(E.name)}</h2><p class="desc">${esc(evMeta(E))}${E.modalidad==='virtual'?'. Es virtual: corres donde quieras y la página toma tu tiempo y tu ruta.':'.'}</p>
     ${precio(E)?payBox(E):`<p class="note">Ya tienes tu cuenta de ${BRAND} como <b>${esc(S.me.name)}</b>, así que solo falta un toque.</p><div class="row"><button class="b go" data-act="join">Inscribirme en ${esc(E.name)}</button></div>`}</div></div>
     <p class="note" style="text-align:center">¿No eres ${esc(S.me.name)}? <button class="b" data-act="logout" style="min-height:40px;padding:4px 14px">Cerrar sesión</button></p>`}
+function envioCard(E){
+  if(!E.pide_envio||!evDone(E))return'';const v=S.envios[E.id],ed=S.envEdit[E.id]||!v,qué=esc(E.envio_texto||'tu premio');
+  if(!ed)return`<div class="card envio" id="envio-card"><h3>📦 Envío de ${qué}</h3><p class="desc">Lo enviaremos a <b>${esc(v.nombre)}</b>, ${esc(v.direccion)}${v.barrio?', '+esc(v.barrio):''}, <b>${esc(v.ciudad)}</b>${v.departamento?' ('+esc(v.departamento)+')':''}. Tel. ${esc(v.telefono)}.${v.notas?' Nota: '+esc(v.notas):''}</p>
+    <div class="row">${v.estado==='pendiente'?'<span class="pill warn">Por enviar</span><button class="b" data-act="envedit">Cambiar dirección</button>':v.estado==='enviado'?`<span class="pill ok">Enviado</span>${v.guia?'<span class="note">Guía: <b>'+esc(v.guia)+'</b></span>':''}`:'<span class="pill ok">Entregado</span>'}</div></div>`;
+  return`<div class="card envio" id="envio-card" style="border:2px solid var(--red)"><h3>🎉 ¡Completaste ${esc(E.name)}! ¿A dónde te enviamos ${qué}?</h3><p class="desc">Déjanos los datos para el envío.</p>
+    <form id="envio" data-ev="${esc(E.id)}"><label class="f" for="en-nom">Nombre de quien recibe</label><input id="en-nom" required maxlength="80" autocomplete="name" value="${esc(v?.nombre||S.me.name)}">
+    <label class="f" for="en-dir">Dirección</label><input id="en-dir" required minlength="5" maxlength="160" autocomplete="street-address" placeholder="Ej.: Calle 123 # 45-67, apto 801" value="${esc(v?.direccion||'')}">
+    <label class="f" for="en-bar">Barrio</label><input id="en-bar" maxlength="80" value="${esc(v?.barrio||'')}">
+    <div class="two"><div><label class="f" for="en-ciu">Ciudad</label><input id="en-ciu" required maxlength="60" autocomplete="address-level2" value="${esc(v?.ciudad||'')}"></div>
+    <div><label class="f" for="en-dep">Departamento</label><input id="en-dep" maxlength="60" autocomplete="address-level1" value="${esc(v?.departamento||'')}"></div></div>
+    <label class="f" for="en-tel">Celular de contacto</label><input id="en-tel" type="tel" required inputmode="tel" maxlength="20" autocomplete="tel" value="${esc(v?.telefono||'')}">
+    <label class="f" for="en-not">Indicaciones (opcional)</label><input id="en-not" maxlength="200" placeholder="Ej.: dejar en portería" value="${esc(v?.notas||'')}">
+    <div class="row"><button class="b go" type="submit">Guardar dirección de envío</button>${v?'<button type="button" class="b" data-act="envcancel">Cancelar</button>':''}</div></form></div>`}
 function eventMine(E){
   const {t,n}=totals(S.me.id,Object.values(S.mine)),lv=live(),lvEv=lv&&evOfStage(lv),lvOther=lvEv&&lvEv.id!==E.id;
   const G=window.X3G,N=stages().length;
   return`<div class="hero">${E.medal_url?medalImg(E,'medal sm'):''}<div><div class="big">${esc(S.me.name)}</div><div class="note">${N===1?(n?'Etapa completada':'Aún no has corrido'):n+' de '+N+' etapas completadas'}</div></div><div style="text-align:end"><div class="note">${N===1?'Tu tiempo':'Tiempo total'}</div><div class="total">${fmt(t)}</div></div></div>`+
-  (lvOther?`<div class="card"><b>Tienes una etapa en curso en ${esc(lvEv.name)}.</b> <a href="#${esc(lvEv.id)}">Ir a esa etapa</a></div>`:'')+(G&&E.pasaporte?G.widget():'')+(G?G.ads('inicio'):'')+
+  envioCard(E)+(lvOther?`<div class="card"><b>Tienes una etapa en curso en ${esc(lvEv.name)}.</b> <a href="#${esc(lvEv.id)}">Ir a esa etapa</a></div>`:'')+(G&&E.pasaporte?G.widget():'')+(G?G.ads('inicio'):'')+
   stages().map((s,i)=>{const r=S.mine[s.id]||{},running=r.started_at&&!r.ended_at,done=!!r.ended_at,open=isOpen(s);
     let body='';
     if(running)body=`<div class="clock" data-start="${Date.parse(r.started_at)}">0:00</div>${progHtml(s)}<p class="note" id="gps-${esc(s.id)}">${S.gpsMsg?esc(S.gpsMsg):'Buscando señal GPS…'}</p>${S.gpsDenied?GPS_HELP:''}<p class="note" id="live-ok-${esc(s.id)}"></p><p class="note">Mantén la pantalla encendida y esta página abierta para que la ruta quede completa.</p><div class="row"><button class="b stop" data-act="end" data-s="${esc(s.id)}">Detener y guardar</button><button class="b" data-act="cancel" data-s="${esc(s.id)}">Cancelar</button></div>`;
@@ -220,6 +237,21 @@ function rankView(){
   return`<div class="card"><h2 class="big" style="font-size:34px;margin-bottom:8px">Clasificación</h2>${tabs}${body}</div>`;
 }
 
+function envAdmin(E){if(!E.pide_envio)return'';const P=S.ad?.participants||[],L=S.adEnv.filter(x=>x.event_id===E.id),done=P.filter(p=>{const sv=S.ev;S.ev=E.id;const ok=stages().every(s=>(S.ad?.runs||[]).some(r=>r.participant_id===p.id&&r.stage===s.id&&r.ended_at));S.ev=sv;return ok&&stages().length}).length;
+  return`<div class="card"><h2 class="big" style="font-size:32px">Envíos · ${esc(E.name)}</h2><p class="note">${L.length} direcciones de ${done} que terminaron · ${L.filter(x=>x.estado!=='pendiente').length} enviados.</p>
+  ${L.map(x=>{const p=P.find(y=>y.id===x.participant_id)||{};return`<div style="border-top:1px solid var(--line);padding:10px 0"><b>${esc(x.nombre)}</b> <span class="note">(${esc(p.name||'')} · CC ${esc(p.ced||'')})</span><br>${esc(x.direccion)}${x.barrio?', '+esc(x.barrio):''}, <b>${esc(x.ciudad)}</b>${x.departamento?' ('+esc(x.departamento)+')':''} · Cel ${esc(x.telefono)}${x.notas?'<br><span class="note">'+esc(x.notas)+'</span>':''}
+    <div class="row"><span class="pill ${x.estado==='pendiente'?'warn':'ok'}">${x.estado==='pendiente'?'Por enviar':x.estado==='enviado'?'Enviado':'Entregado'}</span><input id="guia-${esc(x.participant_id)}" value="${esc(x.guia||'')}" placeholder="Número de guía" maxlength="60" style="width:12em"><button class="b" data-act="envsend" data-u="${esc(x.participant_id)}" data-v="enviado">Marcar enviado</button>${x.estado!=='pendiente'?`<button class="b" data-act="envsend" data-u="${esc(x.participant_id)}" data-v="${x.estado==='enviado'?'entregado':'pendiente'}">${x.estado==='enviado'?'Marcar entregado':'Volver a por enviar'}</button>`:''}</div></div>`}).join('')||'<p class="note">Aún nadie ha dejado su dirección.</p>'}
+  <div class="row"><button class="b" data-act="envcsv">Descargar envíos (CSV)</button></div></div>`}
+function descAdmin(E){const L=S.adDesc.filter(d=>!d.event_id||d.event_id===E.id);
+  return`<div class="card"><h2 class="big" style="font-size:32px">Códigos de descuento</h2><p class="note">Se aplican al pagar la inscripción. Un código "para todos" sirve en cualquier evento con precio. Cuenta un uso cuando el pago se aprueba.</p>
+  ${L.map(d=>`<div class="row" style="border-top:1px solid var(--line);padding-top:8px"><b class="g-code">${esc(d.codigo)}</b><span>${d.tipo==='pct'?d.valor+' %':cop(d.valor)}</span><span class="note">${d.event_id?'solo este evento':'todos los eventos'} · ${d.usos}${d.usos_max?' de '+d.usos_max:''} usos${d.vence?' · vence '+esc(fdate(d.vence)):''}</span>${d.activo?'<span class="pill ok">Activo</span>':'<span class="pill">Pausado</span>'}<button class="b" data-act="desctoggle" data-c="${esc(d.codigo)}" data-v="${d.activo?0:1}">${d.activo?'Pausar':'Activar'}</button>${d.usos?'':`<button class="b" data-act="descdel" data-c="${esc(d.codigo)}">Borrar</button>`}</div>`).join('')||'<p class="note">No hay códigos todavía.</p>'}
+  <form id="newdesc" class="desc-form"><label>Código<input id="nd-cod" required maxlength="30" placeholder="NAVIDAD20" style="text-transform:uppercase"></label>
+  <label>Tipo<select id="nd-tipo"><option value="pct">Porcentaje (%)</option><option value="monto">Pesos ($)</option></select></label>
+  <label>Valor<input id="nd-val" type="number" required min="1" inputmode="numeric" placeholder="20"></label>
+  <label>Máx. usos<input id="nd-max" type="number" min="1" inputmode="numeric" placeholder="Sin límite"></label>
+  <label>Vence<input id="nd-ven" type="date"></label>
+  <label class="chk"><input type="checkbox" id="nd-ev" checked>Solo para ${esc(E.name)}</label>
+  <button class="b go" type="submit">Crear código</button></form></div>`}
 function adminView(){
   if(!S.admin)return`<div class="card"><h2 class="big" style="font-size:32px">Organizador</h2><form id="login"><label class="f" for="ad-mail">Correo</label><input id="ad-mail" type="email" required autocomplete="username"><label class="f" for="ad-pass">Contraseña</label><input id="ad-pass" type="password" required autocomplete="current-password"><div class="row"><button class="b go" type="submit">Entrar</button></div></form></div>`;
   if(!evById(S.adEv))S.adEv=S.ev&&evById(S.ev)?S.ev:evs()[0]?.id||null;
@@ -241,6 +273,7 @@ function adminView(){
   <label class="chk">Orden <input type="number" id="cfg-ord" value="${E.orden||0}" style="width:5em"></label>
   <label class="chk">Precio $ <input type="number" id="cfg-pre" value="${E.precio_cop||''}" min="0" step="1000" inputmode="numeric" placeholder="Gratis" style="width:8em"> COP</label>
   <label class="chk"><input type="checkbox" id="cfg-vis" ${E.visible?'checked':''}>Visible en la portada</label></div>
+  <div class="row"><label class="chk"><input type="checkbox" id="cfg-env" ${E.pide_envio?'checked':''}>Al terminar, pedir dirección para enviar</label><input id="cfg-envt" value="${esc(E.envio_texto||'')}" maxlength="80" placeholder="Ej.: tu medalla y tu gorro de Navidad" style="flex:1 1 14em" aria-label="Qué se envía"></div>
   <div class="row"><label class="b"><input class="sr" type="file" accept="image/png,image/jpeg,image/webp" id="cfg-medal">${E.medal_url?'Cambiar imagen de la medalla':'Subir imagen de la medalla'}</label>${E.medal_url?'<button class="b" data-act="nomedal">Quitar imagen</button>':''}</div>
   </div></div>
   <label class="f">Etapas</label><p class="note">Una etapa se desbloquea si la marcas como habilitada o cuando llega su fecha de apertura (hora de Colombia).</p>${es.map((s,i)=>`<div class="edit"><input id="st-n-${i}" data-i="${i}" data-k="name" value="${esc(s.name)}" aria-label="Nombre etapa ${i+1}"><textarea id="st-d-${i}" data-i="${i}" data-k="desc" rows="2" aria-label="Descripción etapa ${i+1}" placeholder="Descripción o instrucciones">${esc(s.desc)}</textarea>
@@ -249,7 +282,7 @@ function adminView(){
   <p class="note">Cambiar el nombre de una etapa conserva los tiempos ya registrados.</p></div>
   <div class="card"><h2 class="big" style="font-size:32px;margin-bottom:8px">Inscritos y resultados · ${esc(E.name)}</h2><p class="note">${P.length} inscritos${precio(E)?' · '+P.filter(p=>joined(p.id,E.id)).length+' con pago aprobado':''}.</p>${L.map(x=>{const done=st.map(s=>[s,R.find(r=>r.participant_id===x.p.id&&r.stage===s.id)]).filter(([,y])=>y&&y.ended_at);
     return`<div style="border-top:1px solid var(--line);padding:10px 0"><b>${esc(x.p.name)}</b> <span class="note">${esc(x.p.email||'')} · CC ${esc(x.p.ced||'')}${x.p.cel?' · Cel '+esc(x.p.cel):''}${x.p.has_pass===false?' · <span class="pill warn">Sin contraseña</span>':x.p.has_pass?` · <button class="b" data-act="resetpw" data-u="${esc(x.p.id)}" style="min-height:32px;padding:0 10px;font-size:13px">Restablecer contraseña</button>`:''} · ${x.n}/${st.length} · ${fmt(x.t)}</span>${precio(E)?(joined(x.p.id,E.id)?` <span class="pill ok">Pagó</span> <button class="b" data-act="paymark" data-u="${esc(x.p.id)}" data-v="0" style="min-height:32px;padding:0 10px;font-size:13px">Quitar pago</button>`:` <span class="pill warn">Pago pendiente</span> <button class="b" data-act="paymark" data-u="${esc(x.p.id)}" data-v="1" style="min-height:32px;padding:0 10px;font-size:13px">Marcar pagado</button>`):''}${done.map(([s,y])=>`<div class="row"><span style="min-width:9em">${esc(s.name)}: <b>${fmt(ms(y))}</b>${y.dist_m?' · '+km(y.dist_m):''}</span>${y.photo&&S.urls[y.photo]?`<a href="${esc(S.urls[y.photo])}" target="_blank" rel="noopener"><img class="mini" src="${esc(S.urls[y.photo])}" alt="Foto"></a>`:'<span class="pill">Sin foto</span>'}${routeSvg(y.track)}<button class="b" data-act="ok" data-u="${esc(x.p.id)}" data-s="${esc(s.id)}" data-v="${y.ok?0:1}">${y.ok?'Quitar validación':'Validar'}</button></div>`).join('')}</div>`}).join('')}
-  <div class="row"><button class="b" data-act="csv">Descargar resultados (CSV)</button><button class="b" data-act="adlogout">Cerrar sesión</button></div></div>`;
+  <div class="row"><button class="b" data-act="csv">Descargar resultados (CSV)</button><button class="b" data-act="adlogout">Cerrar sesión</button></div></div>`+envAdmin(E)+descAdmin(E);
 }
 
 function tick(){const t=now();document.querySelectorAll('.clock[data-start]').forEach(e=>e.textContent=fmt(t-+e.dataset.start))}
@@ -281,9 +314,13 @@ async function shrink(file){try{const bm=await createImageBitmap(file),k=Math.mi
 
 function congrats(sid,t){cgStage=sid;$('cg-story').dataset.s=sid;$('cg-stage').textContent=allStages().find(s=>s.id===sid)?.name||'';
   const E=evOfStage(sid),full=E&&(E.stages||[]).every(s=>S.mine[s.id]?.ended_at);$('cg-medal').hidden=!(full&&E.medal_url);if(full&&E.medal_url)$('cg-medal').src=E.medal_url;
-  $('cg-story').hidden=!E?.pasaporte;$('cg-pts').hidden=!E?.pasaporte;$('cg-time').textContent=fmt(t);$('modal').hidden=false;$('cg-close').focus()}
+  $('cg-story').hidden=!E?.pasaporte;$('cg-pts').hidden=!E?.pasaporte;
+  const env=full&&E.pide_envio;$('cg-envio').hidden=!env;if(env)$('cg-envio-t').textContent='Te enviaremos '+(E.envio_texto||'tu premio')+'. Déjanos la dirección, la ciudad y un celular de contacto.';$('cg-time').textContent=fmt(t);$('modal').hidden=false;$('cg-close').focus()}
 $('cg-close').addEventListener('click',()=>{$('modal').hidden=true});
+$('cg-envio-b').addEventListener('click',()=>{$('modal').hidden=true;render();setTimeout(()=>{const c=$('envio-card');if(c){c.scrollIntoView({behavior:'smooth',block:'start'});$('en-dir')?.focus()}},50)});
 
+function dl(name,rows){const csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),l=document.createElement('a');l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 /* ---------- Pagos con Wompi ---------- */
 /* Cada intento de pago abre un widget nuevo: se borra el anterior (su iframe y su script) para que
    Wompi pida un token de aceptación nuevo. Si no, el segundo intento falla con "token ya usado". */
@@ -297,7 +334,7 @@ function wompiCustomer(f){const cel=String(f.customer.cel||'').replace(/^\+?57/,
   return{email:f.customer.email,fullName:f.customer.name,...(cel?{phoneNumber:cel,phoneNumberPrefix:'+57'}:{}),...(f.customer.ced?{legalId:f.customer.ced,legalIdType:'CC'}:{})}}
 const retUrl=ev=>location.origin+location.pathname+'?ev='+encodeURIComponent(ev);  // sin #: Wompi agrega &id=... al final
 // Respaldo: pagar en la página de Wompi (sale de la página y vuelve sola al terminar)
-async function pagarFuera(ev){const f=await fx({accion:'firmar',...who(),p_event:ev}),c=wompiCustomer(f);
+async function pagarFuera(ev){const f=await fx({accion:'firmar',...who(),p_event:ev,p_codigo:S.code[ev]?.codigo||undefined});if(f.gratis){await load();toast('¡Listo! Quedaste inscrito con el código.');return}const c=wompiCustomer(f);
   const q=new URLSearchParams({'public-key':f.publicKey,currency:f.currency,'amount-in-cents':String(f.amountInCents),reference:f.reference,'signature:integrity':f.integrity,'redirect-url':retUrl(ev),
     'customer-data:email':c.email||'','customer-data:full-name':c.fullName||''});
   if(c.phoneNumber){q.set('customer-data:phone-number',c.phoneNumber);q.set('customer-data:phone-number-prefix','+57')}
@@ -305,7 +342,10 @@ async function pagarFuera(ev){const f=await fx({accion:'firmar',...who(),p_event
   location.href='https://checkout.wompi.co/p/?'+q.toString()}
 async function fx(body){const {data,error}=await sb.functions.invoke('wompi',{body});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||j.motivo||m}catch{}throw new Error(m)}return data}
 async function pagar(ev){
-  const [f]=await Promise.all([fx({accion:'firmar',...who(),p_event:ev}),wompiJs()]);S.paySandbox=!!f.sandbox;
+  const cod=S.code[ev]?.codigo||undefined;
+  if(S.code[ev]&&S.code[ev].final<=0){const g=await fx({accion:'firmar',...who(),p_event:ev,p_codigo:cod});if(g.gratis){await load();toast('¡Listo! Quedaste inscrito con el código '+g.codigo+'.');return}}
+  const [f]=await Promise.all([fx({accion:'firmar',...who(),p_event:ev,p_codigo:cod}),wompiJs()]);S.paySandbox=!!f.sandbox;
+  if(f.gratis){await load();toast('¡Listo! Quedaste inscrito con el código '+f.codigo+'.');return}
   if(!S.ins.some(x=>x.participant_id===S.me.id&&x.event_id===ev))S.ins.push({participant_id:S.me.id,event_id:ev,pagada:false});render();
   const cfg={currency:f.currency,amountInCents:f.amountInCents,reference:f.reference,publicKey:f.publicKey,signature:{integrity:f.integrity},
     redirectUrl:retUrl(ev),customerData:wompiCustomer(f)};
@@ -362,6 +402,15 @@ document.addEventListener('click',async e=>{
     else if(a==='pwclose'){S.showPw=false;render()}
     else if(a==='resetpw'){await rpc('admin_reset_password',{p_pid:b.dataset.u});await loadAdmin();render();toast('Contraseña borrada. Esa persona entra con cédula y correo y crea una nueva.')}
     else if(a==='pagar'){await pagar(S.ev)}
+    else if(a==='codquitar'){delete S.code[S.ev];render()}
+    else if(a==='envedit'){S.envEdit[S.ev]=true;render()}
+    else if(a==='envcancel'){S.envEdit[S.ev]=false;render()}
+    else if(a==='envsend'){const g=$('guia-'+b.dataset.u)?.value.trim()||'';const {error}=await sb.from('envios').update({estado:b.dataset.v,guia:g,updated_at:new Date().toISOString()}).eq('participant_id',b.dataset.u).eq('event_id',S.adEv);if(error)throw error;await loadAdmin();render();toast(b.dataset.v==='enviado'?'Marcado como enviado':'Actualizado')}
+    else if(a==='desctoggle'){const {error}=await sb.from('descuentos').update({activo:b.dataset.v==='1'}).eq('codigo',b.dataset.c);if(error)throw error;await loadAdmin();render()}
+    else if(a==='descdel'){const {error}=await sb.from('descuentos').delete().eq('codigo',b.dataset.c);if(error)throw error;await loadAdmin();render();toast('Código borrado')}
+    else if(a==='envcsv'){const E=evById(S.adEv),P=S.ad?.participants||[],rows=[['Nombre inscrito','Cédula','Correo','Recibe','Dirección','Barrio','Ciudad','Departamento','Celular','Indicaciones','Estado','Guía','Fecha']];
+      S.adEnv.filter(x=>x.event_id===S.adEv).forEach(x=>{const p=P.find(y=>y.id===x.participant_id)||{};rows.push([p.name||'',p.ced||'',p.email||'',x.nombre,x.direccion,x.barrio,x.ciudad,x.departamento,x.telefono,x.notas,x.estado,x.guia,x.created_at.slice(0,10)])});
+      dl('envios-'+S.adEv+'-'+today()+'.csv',rows)}
     else if(a==='payout'){await pagarFuera(S.ev)}
     else if(a==='paycheck'){await esperarPago(S.ev,null)}
     else if(a==='paymark'){await rpc('admin_marcar_pago',{p_pid:b.dataset.u,p_event:S.adEv,p_pagada:b.dataset.v==='1'});await load();toast(b.dataset.v==='1'?'Marcado como pagado':'Pago quitado')}
@@ -369,7 +418,7 @@ document.addEventListener('click',async e=>{
     else if(a==='nomedal'){const {error}=await sb.from('events').update({medal_url:null}).eq('id',S.adEv);if(error)throw error;await load();toast('Imagen quitada')}
     else if(a==='add'){syncEdit();S.editStages.push({id:S.adEv.slice(0,20)+'-'+Date.now().toString(36),name:'Etapa '+(S.editStages.length+1),desc:'',km:'',open:false,date:''});render()}
     else if(a==='rm'){syncEdit();S.editStages.splice(+b.dataset.i,1);render()}
-    else if(a==='save'){syncEdit();const cfg={name:$('cfg-name').value.trim()||'Evento',tagline:$('cfg-tag').value.trim(),precio_cop:Math.max(0,Math.round(+$('cfg-pre').value||0))||null,modalidad:$('cfg-mod').value,color:$('cfg-col').value,orden:+$('cfg-ord').value||0,visible:$('cfg-vis').checked,stages:S.editStages.filter(s=>String(s.name).trim())};
+    else if(a==='save'){syncEdit();const cfg={name:$('cfg-name').value.trim()||'Evento',tagline:$('cfg-tag').value.trim(),precio_cop:Math.max(0,Math.round(+$('cfg-pre').value||0))||null,modalidad:$('cfg-mod').value,color:$('cfg-col').value,orden:+$('cfg-ord').value||0,visible:$('cfg-vis').checked,pide_envio:$('cfg-env').checked,envio_texto:$('cfg-envt').value.trim(),stages:S.editStages.filter(s=>String(s.name).trim())};
       const {error}=await sb.from('events').update(cfg).eq('id',S.adEv);if(error)throw error;Object.assign(evById(S.adEv),cfg);S.cfg=passEv();S.editStages=null;render();toast('Evento guardado')}
     else if(a==='csv'){const sv=S.ev;S.ev=S.adEv;const st=stages(),P=(S.ad?.participants||[]).filter(p=>inscrito(p.id,S.adEv)||joined(p.id,S.adEv)),R=S.ad?.runs||[],L=P.map(p=>({p,...totals(p.id,R)})).sort((x,y)=>y.n-x.n||x.t-y.t);S.ev=sv;
       const rows=[['Posición','Nombre','Correo','Cédula','Celular','Pago',...st.flatMap(s=>[s.name,s.name+' km',s.name+' validada']),'Etapas','Total']];
@@ -388,6 +437,14 @@ document.addEventListener('submit',async e=>{
       if($('reg-pass').value!==$('reg-pass2').value){toast('Las contraseñas no coinciden.');return}
       const r=await rpc('register',{p_name:$('reg-name').value,p_email:$('reg-mail').value,p_ced:$('reg-ced').value,p_cel:$('reg-cel').value,p_pass:$('reg-pass').value,p_consent:true});S.hasPass=true;S.homeAuth=false;
       S.me=r;ls.set('x3-me',r);if(S.ev)await rpc('join_event',{...who(),p_event:S.ev}).catch(console.warn);document.activeElement?.blur();await load();toast('¡Inscrito! Ya puedes iniciar tu etapa.')}
+    else if(f.id==='codigo'){const c=$('cod-in').value.trim();if(!c){delete S.code[S.ev];render();return}
+      const r=await rpc('probar_codigo',{p_event:S.ev,p_codigo:c});S.code[S.ev]=r;render();toast(r.final<=0?'¡Código aplicado! La inscripción te queda gratis.':'Código aplicado: −'+cop(r.descuento))}
+    else if(f.id==='envio'){const ev=f.dataset.ev;await rpc('guardar_envio',{...who(),p_event:ev,p_nombre:$('en-nom').value,p_direccion:$('en-dir').value,p_barrio:$('en-bar').value,p_ciudad:$('en-ciu').value,p_departamento:$('en-dep').value,p_telefono:$('en-tel').value,p_notas:$('en-not').value});
+      const r=await sb.rpc('mi_envio',{...who(),p_event:ev});S.envios[ev]=r.data||null;S.envEdit[ev]=false;render();toast('¡Gracias! Guardamos tu dirección de envío.')}
+    else if(f.id==='newdesc'){const cod=$('nd-cod').value.trim().toUpperCase().replace(/\s/g,''),tipo=$('nd-tipo').value,val=Math.round(+$('nd-val').value||0),mx=Math.round(+$('nd-max').value||0)||null,ve=$('nd-ven').value||null,ev=$('nd-ev').checked?S.adEv:null;
+      if(!/^[A-Z0-9-]{3,30}$/.test(cod)){toast('El código solo puede tener letras, números y guiones (3 a 30).');return}
+      if(val<=0||(tipo==='pct'&&val>100)){toast('Revisa el valor del descuento.');return}
+      const {error}=await sb.from('descuentos').insert({codigo:cod,tipo,valor:val,usos_max:mx,vence:ve,event_id:ev});if(error)throw new Error(/duplicate/.test(error.message)?'codigo_repetido':error.message);await loadAdmin();render();toast('Código '+cod+' creado')}
     else if(f.id==='login-p'){const r=await rpc('login',{p_ced:$('lg-ced').value,p_pass:$('lg-pass').value});if(r?.error)throw new Error(r.error);
       S.me={id:r.id,secret:r.secret,name:r.name};S.hasPass=true;S.homeAuth=false;ls.set('x3-me',S.me);document.activeElement?.blur();await load();toast('¡Hola de nuevo, '+r.name+'!')}
     else if(f.id==='setpw'){if($('sp-pass').value!==$('sp-pass2').value){toast('Las contraseñas no coinciden.');return}

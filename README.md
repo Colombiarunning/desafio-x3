@@ -32,6 +32,7 @@ Página web de eventos deportivos de Colombia Running, presenciales y virtuales.
 | `supabase/006_contrasena.sql` | Cuenta con usuario (cédula) y contraseña cifrada, bloqueo tras 5 intentos y restablecer desde el panel. Ejecútalo después de `005` |
 | `supabase/007_pagos_wompi.sql` | Precio por evento, pagos y confirmación de Wompi. Ejecútalo después de `006` |
 | `supabase/008_precio_obligatorio.sql` | Al poner precio a un evento, todos los inscritos sin pago quedan con pago pendiente |
+| `supabase/009_descuentos_envios.sql` | Códigos de descuento (porcentaje o pesos, límite de usos y vencimiento) y dirección de envío del premio al terminar un evento |
 | `supabase/functions/wompi/` | Función de Supabase que firma los pagos y recibe los eventos de Wompi |
 | `medallas/` | Imágenes de medallas que vienen con la página |
 | `supabase/003_gamificacion.sql` | Puntos, medalla virtual, premios, canjes, check-in y publicidad. Ejecútalo después de `schema.sql` |
