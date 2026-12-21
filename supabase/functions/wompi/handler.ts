@@ -24,8 +24,11 @@ export async function sha256(s: string): Promise<string> {
 const pick = (obj: any, path: string) => path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), obj);
 const errCode = (e: any) => String(e?.message || e || "error").match(/[a-z_]{4,}/)?.[0] || "error";
 
-export function makeHandler(rpc: Rpc, env: Env, fetchFn: typeof fetch = fetch) {
+export function makeHandler(rpc: Rpc, rawEnv: Env, fetchFn: typeof fetch = fetch) {
+  // Los valores se limpian: al pegarlos suelen llevar espacios, saltos de línea o comillas
+  const env: Env = (k) => { const v = rawEnv(k); return v == null ? v : v.trim().replace(/^["']|["']$/g, "").trim(); };
   const PUB = env("WOMPI_PUBLIC_KEY") || "";
+  const MODO = PUB.startsWith("pub_prod_") ? "prod" : "test";
   const API = PUB.startsWith("pub_prod_") ? "https://production.wompi.co/v1" : "https://sandbox.wompi.co/v1";
 
   return async (req: Request): Promise<Response> => {
@@ -53,6 +56,10 @@ export function makeHandler(rpc: Rpc, env: Env, fetchFn: typeof fetch = fetch) {
     if (body?.accion === "firmar") {
       const integ = env("WOMPI_INTEGRITY_SECRET");
       if (!PUB || !integ) return json({ error: "pagos_no_configurados" }, 503);
+      // La llave pública y el secreto de integridad deben ser del mismo ambiente (pruebas o producción)
+      if (/^(test|prod)_integrity_/.test(integ) && !integ.startsWith(`${MODO}_integrity_`)) {
+        return json({ error: "llaves_de_distinto_ambiente" }, 503);
+      }
       const { data, error } = await rpc("pago_crear", { p_id: body.p_id, p_secret: body.p_secret, p_event: body.p_event });
       if (error) return json({ error: errCode(error) }, 400);
       const firma = await sha256(`${data.reference}${data.amount_in_cents}${data.currency}${integ}`);
