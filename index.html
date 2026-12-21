@@ -187,9 +187,9 @@ tr.first td{font-weight:700}
 .foot{background:var(--night);color:rgba(255,255,255,.7);padding:40px 0 calc(28px + var(--bn));font-size:15px}
 .foot-in{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:28px}
 .foot h4{color:#fff;margin:0 0 10px;font:700 14px Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase}
-.foot a{color:rgba(255,255,255,.8);text-decoration:none;display:block;padding:4px 0}.foot a:hover{color:#fff;text-decoration:underline}
+.foot a{color:rgba(255,255,255,.8);text-decoration:none;display:block;padding:4px 0}.foot a.logo{display:flex;padding:0}.foot a:hover{color:#fff;text-decoration:underline}
 .foot p{margin:12px 0 0;max-width:40ch}
-.foot .copy{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.1);padding-top:18px;font-size:13px}
+.foot .copy{grid-column:1/-1;max-width:none;margin:0;border-top:1px solid rgba(255,255,255,.1);padding-top:18px;font-size:13px}
 /* Celular */
 @media(max-width:720px){
 :root{--tb:58px;--bn:calc(66px + env(safe-area-inset-bottom))}
@@ -245,7 +245,7 @@ form .row>.b.go,.joincard .row>.b.go,.stage .row>.b.go,.stage .row>.b.stop,.envi
 <footer class="foot"><div class="wrap foot-in">
   <div><a href="#" class="logo" aria-label="Colombia Running, inicio"><span class="mark" aria-hidden="true">CR</span><span class="word" aria-hidden="true">COLOMBIA<b>RUNNING</b></span></a><p>Retos y carreras presenciales y virtuales. Corre a tu ritmo, registra tu tiempo y tu ruta, y gana tu medalla.</p></div>
   <div><h4>Participa</h4><a href="#">Eventos vigentes</a><a href="#" data-foot="faq">Preguntas frecuentes</a><a href="#" data-foot="login">Iniciar sesión</a></div>
-  <div><h4>Organizadores</h4><a href="#organizar">Panel del organizador</a></div>
+  <div><h4>Contacto</h4><a href="https://wa.me/573208934430" target="_blank" rel="noopener">WhatsApp 320 893 4430</a><a href="https://www.instagram.com/colombiarunningofc" target="_blank" rel="noopener">Instagram @colombiarunningofc</a><a href="#organizar">Panel del organizador</a></div>
   <p class="copy">© <span id="yr">2026</span> Colombia Running. Pagos seguros con Wompi.</p>
 </div></footer>
 <div class="modal" id="modal" hidden><div class="congrats" role="dialog" aria-modal="true" aria-labelledby="cg-t"><h2 id="cg-t">¡FELICITACIONES!</h2><p style="font-size:20px;font-weight:600">CUMPLISTE LA ETAPA</p><img id="cg-medal" class="cg-medal" alt="Tu medalla" hidden><p id="cg-stage" style="font:800 28px 'Barlow Condensed',sans-serif"></p><div class="total" id="cg-time"></div><p class="note" style="color:#fff">Si quieres, agrega una foto de recuerdo o de prueba.</p><div class="row" style="justify-content:center"><label class="b w"><input class="sr" type="file" accept="image/*" capture="environment" id="cg-file">Agregar foto</label><button class="b w" id="cg-story" data-g="story">Historia para Instagram</button><button class="b" id="cg-close">Cerrar</button></div><div id="cg-envio" hidden style="background:rgba(255,255,255,.15);border-radius:14px;padding:12px;margin:10px 0"><p id="cg-envio-t" style="margin:0 0 8px;font-weight:600"></p><button class="b w" id="cg-envio-b">Dejar mi dirección de envío</button></div><p class="note" id="cg-pts" style="color:#fff">Tu pieza de la medalla virtual y tus puntos se activan cuando el organizador valide la etapa.</p></div></div>

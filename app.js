@@ -174,6 +174,7 @@ function homeView(){
     <details><summary>¿Cómo pago la inscripción?</summary><p>Dentro de la página, con Wompi (Bancolombia): tarjeta, PSE o Nequi. Apenas se aprueba el pago quedas inscrito.</p></details>
     <details><summary>¿Cómo se registra mi tiempo?</summary><p>La hora de inicio y de fin la registra el servidor, no el celular, así que el tiempo es confiable. El GPS suma los kilómetros y dibuja tu ruta.</p></details>
     <details><summary>¿Cuándo llega mi medalla?</summary><p>En los eventos con envío, al terminar te pedimos dirección, ciudad y celular. Te avisamos cuando salga, con el número de guía.</p></details>
+    <details><summary>¿Tengo otra pregunta?</summary><p>Escríbenos por <a href="https://wa.me/573208934430" target="_blank" rel="noopener">WhatsApp al 320 893 4430</a> o por Instagram a <a href="https://www.instagram.com/colombiarunningofc" target="_blank" rel="noopener">@colombiarunningofc</a>.</p></details>
     <details><summary>¿Quién ve mis datos?</summary><p>Tu correo, cédula, celular y dirección solo los ve el organizador. En la clasificación solo aparece tu nombre.</p></details></section>`;
   if(!E.length)return hi+intro+'<div class="card" id="eventos"><h3>Pronto anunciaremos el próximo evento</h3></div>'+como+faq;
   return hi+intro+`<h2 class="big sec" id="eventos">Eventos vigentes</h2><div class="evgrid">${E.map(e=>{const st=e.stages||[],n=st.length,ins=S.parts.filter(p=>joined(p.id,e.id)).length,mine=S.me&&joined(S.me.id,e.id),d=st.filter(x=>S.mine[x.id]?.ended_at).length,op=st.some(isOpen);
