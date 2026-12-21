@@ -137,12 +137,32 @@ function medalImg(e,cls='medal'){if(e.medal_url)return`<img class="${cls}" src="
 function evMeta(e){const n=(e.stages||[]).length,k=evKm(e);return(n===1?'1 etapa':n+' etapas')+(k?' · '+k.toLocaleString('es')+' km':'')}
 function homeView(){
   const E=evs().filter(e=>e.visible);
-  const hi=S.me?`<p class="note" style="margin:0 0 12px">Hola, <b>${esc(S.me.name)}</b>. Con tu cuenta entras a todos los eventos. <button class="b" data-act="pwopen" style="min-height:36px;padding:2px 12px">Cambiar contraseña</button> <button class="b" data-act="logout" style="min-height:36px;padding:2px 12px">Cerrar sesión</button></p>`+pwCard():`<p class="note" style="margin:0 0 12px">¿Ya tienes cuenta? <button class="b" data-act="showlogin" style="min-height:36px;padding:2px 12px">Iniciar sesión</button></p>${S.homeAuth?authView(null):''}`;
-  if(!E.length)return hi+'<div class="card"><h3>Pronto anunciaremos el próximo evento</h3></div>';
-  return hi+`<div class="evgrid">${E.map(e=>{const st=e.stages||[],n=st.length,ins=S.parts.filter(p=>joined(p.id,e.id)).length,mine=S.me&&joined(S.me.id,e.id),d=st.filter(x=>S.mine[x.id]?.ended_at).length,op=st.some(isOpen);
+  const hi=S.me?`<p class="note" style="margin:0 0 12px">Hola, <b>${esc(S.me.name)}</b>. Con tu cuenta entras a todos los eventos. <button class="b" data-act="pwopen" style="min-height:36px;padding:2px 12px">Cambiar contraseña</button> <button class="b" data-act="logout" style="min-height:36px;padding:2px 12px">Cerrar sesión</button></p>`+pwCard():(S.homeAuth?authView(null):'');
+  const virt=E.filter(e=>e.modalidad==='virtual').length,pres=E.length-virt,med=evs().filter(e=>e.visible&&e.medal_url);
+  const intro=`<section class="landing-hero"><div><p class="kicker">COLOMBIA RUNNING</p><h2>Corre, cumple el reto y gana tu medalla.</h2>
+    <p>Carreras y retos <b>presenciales</b> y <b>virtuales</b> para todos los niveles. Te inscribes en línea, corres con tu celular, que toma tu tiempo y tu ruta, y te llevas tu medalla.</p>
+    <div class="row"><button class="b go" data-act="toevents">Ver eventos</button>${S.me?'':'<button class="b light" data-act="showlogin">Iniciar sesión</button>'}</div></div>
+    <ul class="stats"><li><b>${E.length}</b>${E.length===1?'evento vigente':'eventos vigentes'}</li><li><b>${virt}</b>${virt===1?'virtual':'virtuales'}</li><li><b>${pres}</b>${pres===1?'presencial':'presenciales'}</li></ul></section>`;
+  const como=`<section class="card"><h2 class="big sec">¿Cómo funciona?</h2><ol class="steps">
+    <li><b>Crea tu cuenta</b><span>Con tu cédula y una contraseña. Una sola cuenta sirve para todos los eventos.</span></li>
+    <li><b>Inscríbete y paga</b><span>Elige el evento y paga aquí mismo con Wompi: tarjeta, PSE o Nequi. Si tienes un código de descuento, lo aplicas antes de pagar.</span></li>
+    <li><b>Corre</b><span>Toca "Iniciar etapa" y sal a correr. Tu celular toma el tiempo y, con GPS, la ruta y los kilómetros. Toca "Detener" al terminar.</span></li>
+    <li><b>Recibe tu medalla</b><span>Al cumplir el reto apareces en la clasificación y, en los eventos con envío, nos dejas tu dirección para enviarte la medalla.</span></li></ol></section>`;
+  const tipos=`<section class="two-cards"><div class="card"><h3>🏃 Retos virtuales</h3><p class="desc">Corres donde quieras: en la calle, en el parque o en la caminadora, el día que se habilite. La página toma tu tiempo y tu ruta. Si no tienes GPS, subes una foto del reloj o de la caminadora.</p></div>
+    <div class="card"><h3>📍 Retos presenciales</h3><p class="desc">Recorridos reales en lugares definidos, por etapas que se habilitan por fecha. Cada etapa la haces a tu ritmo y el organizador valida tu tiempo.</p></div></section>`;
+  const meds=med.length?`<section class="card"><h2 class="big sec">Medallas</h2><div class="medals">${med.map(e=>`<a href="#${esc(e.id)}" class="medal-item">${medalImg(e)}<span>${esc(e.name)}</span></a>`).join('')}</div></section>`:'';
+  const faq=`<section class="card faq"><h2 class="big sec">Preguntas frecuentes</h2>
+    <details><summary>¿Necesito una app?</summary><p>No. Todo funciona en esta página desde el navegador del celular. Mantén la pantalla encendida mientras corres para que la ruta quede completa.</p></details>
+    <details><summary>¿Puedo entrar desde otro celular o computador?</summary><p>Sí. Inicia sesión con tu cédula y tu contraseña y verás tus inscripciones y tus tiempos.</p></details>
+    <details><summary>¿Cómo pago la inscripción?</summary><p>Dentro de la página, con Wompi (Bancolombia): tarjeta, PSE o Nequi. Apenas se aprueba el pago quedas inscrito.</p></details>
+    <details><summary>¿Cómo se registra mi tiempo?</summary><p>La hora de inicio y de fin la registra el servidor, no el celular, así que el tiempo es confiable. El GPS suma los kilómetros y dibuja tu ruta.</p></details>
+    <details><summary>¿Cuándo llega mi medalla?</summary><p>En los eventos con envío, al terminar te pedimos dirección, ciudad y celular. Te avisamos cuando salga, con el número de guía.</p></details>
+    <details><summary>¿Quién ve mis datos?</summary><p>Tu correo, cédula, celular y dirección solo los ve el organizador. En la clasificación solo aparece tu nombre.</p></details></section>`;
+  if(!E.length)return hi+intro+'<div class="card" id="eventos"><h3>Pronto anunciaremos el próximo evento</h3></div>'+como+faq;
+  return hi+intro+`<h2 class="big sec" id="eventos">Eventos vigentes</h2><div class="evgrid">${E.map(e=>{const st=e.stages||[],n=st.length,ins=S.parts.filter(p=>joined(p.id,e.id)).length,mine=S.me&&joined(S.me.id,e.id),d=st.filter(x=>S.mine[x.id]?.ended_at).length,op=st.some(isOpen);
     return`<a class="evcard" href="#${esc(e.id)}" style="--ev:${esc(e.color)}">${medalImg(e)}<div class="evbody"><div class="row" style="margin:0"><span class="pill ev">${e.modalidad==='virtual'?'Virtual':'Presencial'}</span>${op?'<span class="pill ok">Abierto</span>':'<span class="pill">Próximamente</span>'}<span class="pill">${precio(e)?cop(precio(e)):'Gratis'}</span></div>
       <h2>${esc(e.name)}</h2>${e.tagline?`<p class="desc">${esc(e.tagline)}</p>`:''}<p class="note" style="margin:4px 0 0">${evMeta(e)} · ${ins} ${ins===1?'inscrito':'inscritos'}</p>
-      <div class="row">${mine?`<span class="pill ok">${d===n&&n?'¡Completado!':'Inscrito · '+d+' de '+n}</span>`:S.me&&inscrito(S.me.id,e.id)?'<span class="pill warn">Pago pendiente</span>':''}<span class="b go">${mine?'Entrar':'Ver evento'}</span></div></div></a>`}).join('')}</div>`;
+      <div class="row">${mine?`<span class="pill ok">${d===n&&n?'¡Completado!':'Inscrito · '+d+' de '+n}</span>${d===n&&n&&e.pide_envio&&!S.envios[e.id]?'<span class="pill warn">Falta tu dirección de envío</span>':''}`:S.me&&inscrito(S.me.id,e.id)?'<span class="pill warn">Pago pendiente</span>':''}<span class="b go">${mine?'Entrar':'Ver evento'}</span></div></div></a>`}).join('')}</div>`+como+tipos+meds+faq;
 }
 
 const PW=(id,lbl,ac)=>`<label class="f" for="${id}">${lbl}</label><div class="pw"><input id="${id}" type="password" required minlength="6" maxlength="72" autocomplete="${ac}"><button type="button" class="b" data-pw="${id}" aria-label="Mostrar contraseña">Ver</button></div>`;
@@ -198,7 +218,7 @@ function envioCard(E){
   if(!E.pide_envio||!evDone(E))return'';const v=S.envios[E.id],ed=S.envEdit[E.id]||!v,qué=esc(E.envio_texto||'tu premio');
   if(!ed)return`<div class="card envio" id="envio-card"><h3>📦 Envío de ${qué}</h3><p class="desc">Lo enviaremos a <b>${esc(v.nombre)}</b>, ${esc(v.direccion)}${v.barrio?', '+esc(v.barrio):''}, <b>${esc(v.ciudad)}</b>${v.departamento?' ('+esc(v.departamento)+')':''}. Tel. ${esc(v.telefono)}.${v.notas?' Nota: '+esc(v.notas):''}</p>
     <div class="row">${v.estado==='pendiente'?'<span class="pill warn">Por enviar</span><button class="b" data-act="envedit">Cambiar dirección</button>':v.estado==='enviado'?`<span class="pill ok">Enviado</span>${v.guia?'<span class="note">Guía: <b>'+esc(v.guia)+'</b></span>':''}`:'<span class="pill ok">Entregado</span>'}</div></div>`;
-  return`<div class="card envio" id="envio-card" style="border:2px solid var(--red)"><h3>🎉 ¡Completaste ${esc(E.name)}! ¿A dónde te enviamos ${qué}?</h3><p class="desc">Déjanos los datos para el envío.</p>
+  return`<div class="card envio" id="envio-card" style="border:2px solid var(--red)"><h3>🎉 ¡Completaste ${esc(E.name)}! ¿A dónde te enviamos ${qué}?</h3><p class="desc"><b>Paso obligatorio para recibir ${qué}.</b> Sin estos datos no podemos hacer el envío.</p>
     <form id="envio" data-ev="${esc(E.id)}"><label class="f" for="en-nom">Nombre de quien recibe</label><input id="en-nom" required maxlength="80" autocomplete="name" value="${esc(v?.nombre||S.me.name)}">
     <label class="f" for="en-dir">Dirección</label><input id="en-dir" required minlength="5" maxlength="160" autocomplete="street-address" placeholder="Ej.: Calle 123 # 45-67, apto 801" value="${esc(v?.direccion||'')}">
     <label class="f" for="en-bar">Barrio</label><input id="en-bar" maxlength="80" value="${esc(v?.barrio||'')}">
@@ -315,9 +335,10 @@ async function shrink(file){try{const bm=await createImageBitmap(file),k=Math.mi
 function congrats(sid,t){cgStage=sid;$('cg-story').dataset.s=sid;$('cg-stage').textContent=allStages().find(s=>s.id===sid)?.name||'';
   const E=evOfStage(sid),full=E&&(E.stages||[]).every(s=>S.mine[s.id]?.ended_at);$('cg-medal').hidden=!(full&&E.medal_url);if(full&&E.medal_url)$('cg-medal').src=E.medal_url;
   $('cg-story').hidden=!E?.pasaporte;$('cg-pts').hidden=!E?.pasaporte;
-  const env=full&&E.pide_envio;$('cg-envio').hidden=!env;if(env)$('cg-envio-t').textContent='Te enviaremos '+(E.envio_texto||'tu premio')+'. Déjanos la dirección, la ciudad y un celular de contacto.';$('cg-time').textContent=fmt(t);$('modal').hidden=false;$('cg-close').focus()}
-$('cg-close').addEventListener('click',()=>{$('modal').hidden=true});
-$('cg-envio-b').addEventListener('click',()=>{$('modal').hidden=true;render();setTimeout(()=>{const c=$('envio-card');if(c){c.scrollIntoView({behavior:'smooth',block:'start'});$('en-dir')?.focus()}},50)});
+  const env=full&&E.pide_envio;$('cg-envio').hidden=!env;if(env)$('cg-envio-t').textContent='Último paso obligatorio: para enviarte '+(E.envio_texto||'tu premio')+' necesitamos tu dirección, ciudad y celular.';$('cg-envio-b').textContent='Dejar mi dirección de envío';$('cg-time').textContent=fmt(t);$('modal').hidden=false;$('cg-close').focus()}
+const toEnvio=()=>{$('modal').hidden=true;render();setTimeout(()=>{const c=$('envio-card');if(c){c.scrollIntoView({behavior:'smooth',block:'start'});$('en-dir')?.focus()}},50)};
+$('cg-close').addEventListener('click',()=>{if(!$('cg-envio').hidden)return toEnvio();$('modal').hidden=true});
+$('cg-envio-b').addEventListener('click',toEnvio);
 
 function dl(name,rows){const csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
   const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),l=document.createElement('a');l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
@@ -402,6 +423,7 @@ document.addEventListener('click',async e=>{
     else if(a==='pwclose'){S.showPw=false;render()}
     else if(a==='resetpw'){await rpc('admin_reset_password',{p_pid:b.dataset.u});await loadAdmin();render();toast('Contraseña borrada. Esa persona entra con cédula y correo y crea una nueva.')}
     else if(a==='pagar'){await pagar(S.ev)}
+    else if(a==='toevents'){$('eventos')?.scrollIntoView({behavior:'smooth'})}
     else if(a==='codquitar'){delete S.code[S.ev];render()}
     else if(a==='envedit'){S.envEdit[S.ev]=true;render()}
     else if(a==='envcancel'){S.envEdit[S.ev]=false;render()}
