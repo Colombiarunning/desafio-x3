@@ -27,17 +27,22 @@ const errCode = (e: any) => String(e?.message || e || "error").match(/[a-z_]{4,}
 const escHtml = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const pesos = (n: unknown) => "$ " + Number(n || 0).toLocaleString("es-CO");
 
+const medalAbs = (u: unknown, site: string) => !u ? "" : String(u).startsWith("http") ? String(u) : `${site}/${String(u).replace(/^\//, "")}`;
+// Muchos correos (Outlook, por ejemplo) pintan de negro la transparencia. Por eso cada medalla tiene
+// una copia con fondo blanco: medalla.webp -> medalla-correo.jpg (la página la crea al subir la imagen).
+export const medalCorreo = (u: string) => u.replace(/\.(webp|png|jpe?g)$/i, "-correo.jpg");
+
 // Correo de confirmación de inscripción (HTML sencillo, se ve bien en celular)
 export function correoHtml(d: any, site: string) {
   const link = `${site}/#acceso=${d.id}.${d.secret}&ev=${encodeURIComponent(d.event_id)}`;
-  const medal = d.medal_url ? (String(d.medal_url).startsWith("http") ? d.medal_url : `${site}/${String(d.medal_url).replace(/^\//, "")}`) : "";
+  const medal = medalAbs(d.medal_url, site);
   const envio = d.direccion ? `<p style="margin:0 0 6px"><b>Envío de ${escHtml(d.envio_texto || "tu premio")}:</b> ${escHtml(d.direccion)}, ${escHtml(d.ciudad)}.</p>` : "";
   const html = `<!doctype html><html><body style="margin:0;background:#f4f2ee;font-family:Arial,Helvetica,sans-serif;color:#16130f">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:16px;overflow:hidden">
 <tr><td style="background:#121110;color:#fff;padding:18px 24px;font-weight:bold;letter-spacing:2px">COLOMBIA <span style="color:#ffd23f">RUNNING</span></td></tr>
 <tr><td style="padding:28px 24px 8px">
-${medal ? `<img src="${escHtml(medal)}" alt="" width="140" style="display:block;margin:0 auto 16px;width:140px;height:auto">` : ""}
+${medal ? `<img src="${escHtml(medal)}" alt="Medalla" width="140" style="display:block;margin:0 auto 16px;width:140px;height:auto">` : ""}
 <h1 style="font-size:26px;margin:0 0 8px">¡Estás inscrito, ${escHtml(String(d.name || "").split(/\s+/)[0])}!</h1>
 <p style="margin:0 0 16px;font-size:16px;line-height:1.5">Tu inscripción a <b>${escHtml(d.event_name)}</b> quedó confirmada.</p>
 <p style="margin:0 0 6px"><b>Usuario:</b> tu cédula ${escHtml(d.ced)}</p>
@@ -67,6 +72,8 @@ export function makeHandler(rpc: Rpc, rawEnv: Env, fetchFn: typeof fetch = fetch
     try {
       const { data: d, error } = await rpc("correo_reclamar", { p_ref: args.p_ref ?? null, p_pid: args.p_pid ?? null, p_event: args.p_event ?? null });
       if (error || !d?.email) return;
+      const m = medalCorreo(medalAbs(d.medal_url, SITE));
+      if (m) { try { if ((await fetchFn(m, { method: "HEAD", signal: AbortSignal.timeout(4000) })).ok) d.medal_url = m; } catch (_) { /* se usa la original */ } }
       const c = correoHtml(d, SITE);
       const r = await fetchFn("https://api.resend.com/emails", {
         method: "POST",
