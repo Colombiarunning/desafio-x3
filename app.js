@@ -29,7 +29,7 @@ const evOfStage=sid=>evs().find(e=>(e.stages||[]).some(s=>s.id===sid))||null;
 const precio=e=>+(e?.precio_cop||0);
 const cop=n=>'$ '+Number(n||0).toLocaleString('es-CO');
 const inscrito=(pid,eid)=>S.ins.some(x=>x.participant_id===pid&&x.event_id===eid);
-const joined=(pid,eid)=>S.ins.some(x=>x.participant_id===pid&&x.event_id===eid&&x.pagada!==false)||S.runs.some(r=>r.participant_id===pid&&(evById(eid)?.stages||[]).some(s=>s.id===r.stage));
+const joined=(pid,eid)=>S.ins.some(x=>x.participant_id===pid&&x.event_id===eid&&x.pagada!==false)||!precio(evById(eid))&&S.runs.some(r=>r.participant_id===pid&&(evById(eid)?.stages||[]).some(s=>s.id===r.stage));
 const slug=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,34)||'evento';
 const evKm=e=>(e?.stages||[]).reduce((a,s)=>a+kmOf(s),0);
 /* Rutas: #  (portada) · #navirunner · #navirunner/clasificacion · #pasaporte · #organizar */

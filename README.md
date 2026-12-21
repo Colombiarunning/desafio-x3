@@ -31,6 +31,7 @@ Página web de eventos deportivos de Colombia Running, presenciales y virtuales.
 | `supabase/005_celular.sql` | Celular obligatorio en la inscripción. Ejecútalo después de `004` |
 | `supabase/006_contrasena.sql` | Cuenta con usuario (cédula) y contraseña cifrada, bloqueo tras 5 intentos y restablecer desde el panel. Ejecútalo después de `005` |
 | `supabase/007_pagos_wompi.sql` | Precio por evento, pagos y confirmación de Wompi. Ejecútalo después de `006` |
+| `supabase/008_precio_obligatorio.sql` | Al poner precio a un evento, todos los inscritos sin pago quedan con pago pendiente |
 | `supabase/functions/wompi/` | Función de Supabase que firma los pagos y recibe los eventos de Wompi |
 | `medallas/` | Imágenes de medallas que vienen con la página |
 | `supabase/003_gamificacion.sql` | Puntos, medalla virtual, premios, canjes, check-in y publicidad. Ejecútalo después de `schema.sql` |
@@ -81,7 +82,7 @@ Cada cambio que se suba a GitHub se publica solo en Vercel.
 
 ## Pagos con Wompi
 
-1. En el panel de Organizar pon el **Precio** del evento (vacío = gratis). En un evento con precio, el corredor paga dentro de la página con el widget de Wompi y queda inscrito cuando Wompi aprueba el pago. Sin pago aprobado no puede iniciar etapas. Desde el panel también puedes marcar un pago a mano (efectivo o transferencia).
+1. En el panel de Organizar pon el **Precio** del evento (vacío = gratis). En un evento con precio, el corredor paga dentro de la página con el widget de Wompi y queda inscrito cuando Wompi aprueba el pago. Sin pago aprobado no puede iniciar etapas. Si pones precio a un evento que ya tiene inscritos, todos quedan con pago pendiente hasta que paguen (o los marques a mano). Desde el panel también puedes marcar un pago a mano (efectivo o transferencia).
 2. En Supabase, publica la función `supabase/functions/wompi` con **Verify JWT apagado** (Wompi la llama sin sesión).
 3. En Supabase > Edge Functions > Secrets crea:
    - `WOMPI_PUBLIC_KEY`: la llave pública (`pub_test_...` para pruebas, `pub_prod_...` para cobros reales).
