@@ -6,7 +6,7 @@ const fmt=ms=>{if(ms==null||isNaN(ms))return'—';ms=Math.max(0,ms);const s=Math
 const km=m=>m?(m/1000).toFixed(2)+' km':'';
 const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const ERR={etapa_bloqueada:'Esta etapa todavía está bloqueada.',etapa_ya_cumplida:'Ya cumpliste esta etapa.',otra_etapa_en_curso:'Tienes otra etapa en curso. Termínala primero.',no_autorizado:'Tu sesión no es válida. Recupera tu inscripción con tu cédula y correo.',cedula_ya_inscrita:'Esa cédula ya está inscrita. Usa "Ya me inscribí" para entrar.',correo_invalido:'Revisa el correo.',pago_pendiente:'Primero completa el pago de la inscripción.',pagos_no_configurados:'Los pagos en línea aún no están activos. Escríbele al organizador.',ya_pagado:'Ya pagaste este evento.',llaves_de_distinto_ambiente:'Las llaves de Wompi no coinciden (pruebas y producción mezcladas). Escríbele al organizador.',wompi_no_carga:'No se pudo abrir Wompi. Prueba con "Pagar en la página de Wompi".',evento_gratis:'Este evento es gratis.',codigo_invalido:'Ese código no existe, ya venció o se agotó.',codigo_repetido:'Ya existe un código con ese nombre.',direccion_incompleta:'Escribe la dirección y la ciudad.',evento_no_completado:'Primero termina el reto.',envio_ya_despachado:'Tu envío ya salió; para cambios escríbele al organizador.',contrasena_corta:'La contraseña debe tener al menos 6 caracteres.',credenciales_invalidas:'Cédula o contraseña incorrecta.',cuenta_bloqueada:'Demasiados intentos. Espera 15 minutos e inténtalo de nuevo.',sin_contrasena:'Esta cuenta aún no tiene contraseña. Usa "Entra con cédula y correo" para crearla.',usa_contrasena:'Esta cuenta ya tiene contraseña. Entra con tu cédula y contraseña.',celular_invalido:'Revisa el celular: solo números, entre 7 y 15 dígitos.',nombre_invalido:'Escribe tu nombre completo.',falta_autorizacion:'Debes aceptar el tratamiento de datos.',no_encontrado:'No encontramos una inscripción con esa cédula y correo.',etapa_no_iniciada:'La etapa no estaba iniciada.',agotado:'Este premio se agotó.',saldo_insuficiente:'No te alcanzan los puntos.',canje_cerrado:'El canje de puntos está cerrado para esta temporada.',limite_por_persona:'Ya canjeaste este premio el máximo de veces.',premio_no_existe:'Este premio ya no está disponible.',codigo_invalido:'Ese código no existe o ya venció.',codigo_ya_usado:'Ya usaste un código de este tipo para esta etapa.',bono_ya_asignado:'Ese corredor ya tiene este bono en esta etapa.',bono_invalido:'Revisa el tipo de bono y los puntos.',modalidad_invalida:'Ese premio no admite esa forma de canje.',evento_no_existe:'Este evento ya no está disponible.',etapa_repetida:'Hay dos etapas con el mismo código. Recarga la página e inténtalo de nuevo.',etapa_sin_id:'Una etapa quedó sin código. Recarga la página.',duplicate:'Ya existe un evento con ese nombre.'};
+const ERR={cedula_otro_correo:'Esa cédula ya está inscrita con otro correo. Escribe el mismo correo con el que te inscribiste.',cedula_invalida:'Revisa el número de cédula.',etapa_bloqueada:'Esta etapa todavía está bloqueada.',etapa_ya_cumplida:'Ya cumpliste esta etapa.',otra_etapa_en_curso:'Tienes otra etapa en curso. Termínala primero.',no_autorizado:'Tu sesión no es válida. Recupera tu inscripción con tu cédula y correo.',cedula_ya_inscrita:'Esa cédula ya está inscrita. Usa "Ya me inscribí" para entrar.',correo_invalido:'Revisa el correo.',pago_pendiente:'Primero completa el pago de la inscripción.',pagos_no_configurados:'Los pagos en línea aún no están activos. Escríbele al organizador.',ya_pagado:'Ya pagaste este evento.',llaves_de_distinto_ambiente:'Las llaves de Wompi no coinciden (pruebas y producción mezcladas). Escríbele al organizador.',wompi_no_carga:'No se pudo abrir Wompi. Prueba con "Pagar en la página de Wompi".',evento_gratis:'Este evento es gratis.',codigo_invalido:'Ese código no existe, ya venció o se agotó.',codigo_repetido:'Ya existe un código con ese nombre.',direccion_incompleta:'Escribe la dirección y la ciudad.',evento_no_completado:'Primero termina el reto.',envio_ya_despachado:'Tu envío ya salió; para cambios escríbele al organizador.',contrasena_corta:'La contraseña debe tener al menos 6 caracteres.',credenciales_invalidas:'Cédula o contraseña incorrecta.',cuenta_bloqueada:'Demasiados intentos. Espera 15 minutos e inténtalo de nuevo.',sin_contrasena:'Esta cuenta aún no tiene contraseña. Usa "Entra con cédula y correo" para crearla.',usa_contrasena:'Esta cuenta ya tiene contraseña. Entra con tu cédula y contraseña.',celular_invalido:'Revisa el celular: solo números, entre 7 y 15 dígitos.',nombre_invalido:'Escribe tu nombre completo.',falta_autorizacion:'Debes aceptar el tratamiento de datos.',no_encontrado:'No encontramos una inscripción con esa cédula y correo.',etapa_no_iniciada:'La etapa no estaba iniciada.',agotado:'Este premio se agotó.',saldo_insuficiente:'No te alcanzan los puntos.',canje_cerrado:'El canje de puntos está cerrado para esta temporada.',limite_por_persona:'Ya canjeaste este premio el máximo de veces.',premio_no_existe:'Este premio ya no está disponible.',codigo_invalido:'Ese código no existe o ya venció.',codigo_ya_usado:'Ya usaste un código de este tipo para esta etapa.',bono_ya_asignado:'Ese corredor ya tiene este bono en esta etapa.',bono_invalido:'Revisa el tipo de bono y los puntos.',modalidad_invalida:'Ese premio no admite esa forma de canje.',evento_no_existe:'Este evento ya no está disponible.',etapa_repetida:'Hay dos etapas con el mismo código. Recarga la página e inténtalo de nuevo.',etapa_sin_id:'Una etapa quedó sin código. Recarga la página.',duplicate:'Ya existe un evento con ese nombre.'};
 const errMsg=e=>{const m=String(e?.message||e||'');for(const k in ERR)if(m.includes(k))return ERR[k];if(/fetch|network/i.test(m))return'Sin conexión. Revisa tu internet e inténtalo de nuevo.';return'Algo falló. Inténtalo de nuevo.'};
 
 const C=window.X3_CONFIG||{};
@@ -65,7 +65,7 @@ async function load(){
     if(S.me){const m=await sb.rpc('my_runs',{p_id:S.me.id,p_secret:S.me.secret});
       if(m.error){if(String(m.error.message).includes('no_autorizado')){S.me=null;ls.set('x3-me',null)}}
       else{S.mine={};(m.data||[]).forEach(x=>S.mine[x.stage]=x);const c=await sb.rpc('mi_cuenta',{p_id:S.me.id,p_secret:S.me.secret});if(!c.error&&c.data)S.hasPass=!!c.data.has_pass;
-      for(const e of evs().filter(e=>e.pide_envio&&evDone(e))){const r=await sb.rpc('mi_envio',{p_id:S.me.id,p_secret:S.me.secret,p_event:e.id});if(!r.error)S.envios[e.id]=r.data||null}}}
+      for(const e of evs().filter(e=>e.pide_envio&&(evDone(e)||e.registro_simple&&inscrito(S.me.id,e.id)))){const r=await sb.rpc('mi_envio',{p_id:S.me.id,p_secret:S.me.secret,p_event:e.id});if(!r.error)S.envios[e.id]=r.data||null}}}
     if(S.admin)await loadAdmin();
     if(window.X3G)await window.X3G.load();
     S.loaded=true;S.err='';setTimeout(autoCheck,0);
@@ -183,6 +183,23 @@ function homeView(){
       <div class="cta">${mine?`<span class="pill ok">${d===n&&n?'¡Completado!':'Inscrito · '+d+' de '+n}</span>${d===n&&n&&e.pide_envio&&!S.envios[e.id]?'<span class="pill warn">Falta tu dirección de envío</span>':''}`:S.me&&inscrito(S.me.id,e.id)?'<span class="pill warn">Pago pendiente</span>':''}<span class="b go">${mine?'Entrar':'Ver evento'}</span></div></div></a>`}).join('')}</div>`+como+tipos+meds+faq;
 }
 
+function quickView(E){const p=precio(E),C=S.code[E.id];
+  const f=(id,l,attrs)=>`<label class="f" for="${id}">${l}</label><input id="${id}" ${attrs}>`;
+  return`<div class="card auth" id="auth"><h2 class="big" style="font-size:34px">Inscríbete en ${esc(E.name)}</h2>
+    <p class="desc">Llena tus datos y paga. Con tu cédula quedas con cuenta en ${BRAND}; la contraseña la creas después de pagar.</p>
+    <form id="rapido">${f('rq-name','Nombre y apellido','required autocomplete="name" maxlength="80"')}
+    ${f('rq-mail','Correo','type="email" required autocomplete="email" maxlength="120"')}
+    <div class="two"><div>${f('rq-cel','Celular','type="tel" required inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Ej.: 300 123 4567"')}</div>
+    <div>${f('rq-ced','Cédula','required inputmode="numeric" autocomplete="username" maxlength="20"')}</div></div>
+    ${f('rq-ciu','Ciudad','required autocomplete="address-level2" maxlength="60"')}
+    ${f('rq-dir','Dirección'+(E.pide_envio?' (aquí te enviamos '+esc(E.envio_texto||'tu premio')+')':''),'required minlength="5" maxlength="160" autocomplete="street-address" placeholder="Ej.: Calle 123 # 45-67, apto 801, barrio"')}
+    ${p?f('rq-cod','Código de descuento (opcional)','maxlength="30" autocapitalize="characters" style="text-transform:uppercase" value="'+esc(C?.codigo||'')+'"'):''}
+    <label class="chk" style="margin-top:14px;align-items:flex-start"><input type="checkbox" id="rq-ok" required> <span>Autorizo el tratamiento de mis datos personales (nombre, correo, cédula, celular, dirección, tiempos y ruta GPS) para gestionar mi participación y el envío, según la Ley 1581 de 2012.</span></label>
+    <div class="row"><button class="b go" type="submit">${p?'Continuar al pago · '+cop(p):'Inscribirme'}</button></div>
+    <p class="note">¿Ya te inscribiste? Escribe la misma cédula y el mismo correo y vuelves a tu inscripción. ¿Tienes cuenta con contraseña? <button type="button" class="b" data-act="quickauth" style="min-height:36px;padding:2px 12px">Iniciar sesión</button></p></form></div>`}
+function inscritosCard(E){const L=S.parts.filter(p=>joined(p.id,E.id)).map(p=>p.name).sort((a,b)=>a.localeCompare(b,'es'));
+  return`<section class="card" id="inscritos"><h2 class="big" style="font-size:30px">Inscritos <span class="note" style="font:600 18px Barlow,sans-serif">(${L.length})</span></h2>
+    ${L.length?`<ul class="names">${L.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:'<p class="desc">Sé el primero en inscribirte.</p>'}</section>`}
 const PW=(id,lbl,ac)=>`<label class="f" for="${id}">${lbl}</label><div class="pw"><input id="${id}" type="password" required minlength="6" maxlength="72" autocomplete="${ac}"><button type="button" class="b" data-pw="${id}" aria-label="Mostrar contraseña">Ver</button></div>`;
 function authView(E){
   const m=S.regMode;
@@ -213,10 +230,11 @@ function pwCard(){if(!S.me||S.hasPass!==false&&!S.showPw)return'';
 
 function meView(){
   if(!stages().length)return'<div class="card"><h3>El desafío aún no tiene etapas</h3><p class="desc">El organizador todavía lo está preparando.</p></div>';
-  if(!S.me)return authView(cur());
-  const E=cur(),pw=pwCard();
-  if(!joined(S.me.id,E.id))return pw+joinView(E);
-  return pw+eventMine(E);
+  const E=cur();
+  if(!S.me)return(E.registro_simple&&!S.quickAuth?quickView(E):authView(E))+inscritosCard(E);
+  const pw=E.registro_simple&&!joined(S.me.id,E.id)?'':pwCard();
+  if(!joined(S.me.id,E.id))return pw+joinView(E)+inscritosCard(E);
+  return pw+eventMine(E)+inscritosCard(E);
 }
 function payBox(E){const pend=inscrito(S.me.id,E.id),P=S.pay[E.id]||{},w=P.waiting;
   const msg=w?'<p class="note"><b>Confirmando tu pago con Wompi…</b> Esto toma unos segundos. No cierres esta página.</p>'
@@ -353,7 +371,7 @@ async function shrink(file){try{const bm=await createImageBitmap(file),k=Math.mi
 function congrats(sid,t){cgStage=sid;$('cg-story').dataset.s=sid;$('cg-stage').textContent=allStages().find(s=>s.id===sid)?.name||'';
   const E=evOfStage(sid),full=E&&(E.stages||[]).every(s=>S.mine[s.id]?.ended_at);$('cg-medal').hidden=!(full&&E.medal_url);if(full&&E.medal_url)$('cg-medal').src=E.medal_url;
   $('cg-story').hidden=!E?.pasaporte;$('cg-pts').hidden=!E?.pasaporte;
-  const env=full&&E.pide_envio;$('cg-envio').hidden=!env;if(env)$('cg-envio-t').textContent='Último paso obligatorio: para enviarte '+(E.envio_texto||'tu premio')+' necesitamos tu dirección, ciudad y celular.';$('cg-envio-b').textContent='Dejar mi dirección de envío';$('cg-time').textContent=fmt(t);$('modal').hidden=false;$('cg-close').focus()}
+  const env=full&&E.pide_envio&&!S.envios[E.id];$('cg-envio').hidden=!env;if(env)$('cg-envio-t').textContent='Último paso obligatorio: para enviarte '+(E.envio_texto||'tu premio')+' necesitamos tu dirección, ciudad y celular.';$('cg-envio-b').textContent='Dejar mi dirección de envío';$('cg-time').textContent=fmt(t);$('modal').hidden=false;$('cg-close').focus()}
 const toEnvio=()=>{$('modal').hidden=true;render();setTimeout(()=>{const c=$('envio-card');if(c){c.scrollIntoView({behavior:'smooth',block:'start'});$('en-dir')?.focus()}},50)};
 $('cg-close').addEventListener('click',()=>{if(!$('cg-envio').hidden)return toEnvio();$('modal').hidden=true});
 $('cg-envio-b').addEventListener('click',toEnvio);
@@ -406,6 +424,12 @@ async function esperarPago(ev,txId,status){
   else if(S.pay[ev].estado==='DECLINED')toast('El pago fue rechazado.');
   else render();
 }
+// Enlace del correo de confirmación: #acceso=<id>.<secreto>&ev=<evento>
+{const m=location.hash.match(/acceso=([0-9a-f-]{36})\.([0-9a-f-]{36})/i),ev=(location.hash.match(/[&?]ev=([a-z0-9-]+)/)||[])[1];
+  if(m){history.replaceState(null,'',location.pathname+(ev?'#'+ev:''));
+    (async()=>{if(!sb)return;const c=await sb.rpc('mi_cuenta',{p_id:m[1],p_secret:m[2]});
+      if(c.error||!c.data){toast('El enlace no es válido. Entra con tu cédula y correo.');return}
+      S.me={id:m[1],secret:m[2],name:''};S.hasPass=!!c.data.has_pass;await load();S.me.name=S.parts.find(p=>p.id===m[1])?.name||'';ls.set('x3-me',S.me);render();toast('¡Hola, '+(S.me.name.split(/\s+/)[0]||'')+'!')})()}}
 // Si Wompi devolvió a la página (PSE, etc.), revisar el pago
 {const q=new URLSearchParams(location.search),hq=new URLSearchParams((location.hash.split('&').slice(1)).join('&'));
   const ev=q.get('ev')||(location.hash.match(/^#([a-z0-9-]+)/)||[])[1],tx=q.get('id')||hq.get('id');
@@ -448,6 +472,7 @@ document.addEventListener('click',async e=>{
     else if(a==='resetpw'){await rpc('admin_reset_password',{p_pid:b.dataset.u});await loadAdmin();render();toast('Contraseña borrada. Esa persona entra con cédula y correo y crea una nueva.')}
     else if(a==='pagar'){await pagar(S.ev)}
     else if(a==='acct-home'){$('acct-menu').hidden=true;go('home')}
+    else if(a==='quickauth'){S.quickAuth=true;S.regMode='old';render();requestAnimationFrame(toAuth)}
     else if(a==='tojoin'){if(S.tab!=='me')go('me');requestAnimationFrame(toAuth)}
     else if(a==='toevents'){$('eventos')?.scrollIntoView({behavior:'smooth'})}
     else if(a==='codquitar'){delete S.code[S.ev];render()}
@@ -485,6 +510,12 @@ document.addEventListener('submit',async e=>{
       if($('reg-pass').value!==$('reg-pass2').value){toast('Las contraseñas no coinciden.');return}
       const r=await rpc('register',{p_name:$('reg-name').value,p_email:$('reg-mail').value,p_ced:$('reg-ced').value,p_cel:$('reg-cel').value,p_pass:$('reg-pass').value,p_consent:true});S.hasPass=true;S.homeAuth=false;
       S.me=r;ls.set('x3-me',r);if(S.ev)await rpc('join_event',{...who(),p_event:S.ev}).catch(console.warn);document.activeElement?.blur();await load();window.scrollTo({top:0,behavior:'smooth'});toast('¡Inscrito! Ya puedes iniciar tu etapa.')}
+    else if(f.id==='rapido'){const ev=S.ev,E=evById(ev),cod=($('rq-cod')?.value||'').trim();
+      if(cod&&precio(E)){S.code[ev]=await rpc('probar_codigo',{p_event:ev,p_codigo:cod})}else delete S.code[ev];
+      const r=await rpc('registro_rapido',{p_event:ev,p_name:$('rq-name').value,p_email:$('rq-mail').value,p_ced:$('rq-ced').value,p_cel:$('rq-cel').value,p_ciudad:$('rq-ciu').value,p_direccion:$('rq-dir').value,p_consent:$('rq-ok').checked});
+      S.me={id:r.id,secret:r.secret,name:r.name};S.hasPass=false;ls.set('x3-me',S.me);document.activeElement?.blur();await load();window.scrollTo({top:0,behavior:'smooth'});
+      if(joined(S.me.id,ev)){toast('¡Hola, '+r.name.split(/\s+/)[0]+'! Ya estás inscrito.');return}
+      if(precio(E))await pagar(ev);else toast('¡Inscrito!')}
     else if(f.id==='codigo'){const c=$('cod-in').value.trim();if(!c){delete S.code[S.ev];render();return}
       const r=await rpc('probar_codigo',{p_event:S.ev,p_codigo:c});S.code[S.ev]=r;render();toast(r.final<=0?'¡Código aplicado! La inscripción te queda gratis.':'Código aplicado: −'+cop(r.descuento))}
     else if(f.id==='envio'){const ev=f.dataset.ev;await rpc('guardar_envio',{...who(),p_event:ev,p_nombre:$('en-nom').value,p_direccion:$('en-dir').value,p_barrio:$('en-bar').value,p_ciudad:$('en-ciu').value,p_departamento:$('en-dep').value,p_telefono:$('en-tel').value,p_notas:$('en-not').value});
