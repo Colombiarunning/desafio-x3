@@ -108,9 +108,11 @@ document.addEventListener('click',e=>{if(e.target.id==='live-fit'&&map&&S.livePo
 
 /* ---------- Vistas ---------- */
 const ini=n=>(n||'').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
+/* Las portadas sin fondo se guardan en PNG y se ven sobre el color del evento; las demás son JPG */
+const sinFondo=u=>/\.png$/i.test(u||'');
 function headExtras(e){const pm=$('ph-medal'),m=$('ph-meta'),c=$('ph-cta');
   if(e&&e.medal_url){if(pm.getAttribute('src')!==e.medal_url)pm.src=e.medal_url;pm.alt='Medalla de '+e.name;pm.hidden=false}else pm.hidden=true;
-  const cv=$('ph-cover');if(e&&e.cover_url){if(cv.getAttribute('src')!==e.cover_url)cv.src=e.cover_url;cv.alt='Portada de '+e.name;cv.hidden=false}else cv.hidden=true;$('pagehead').classList.toggle('con-portada',!!e?.cover_url);
+  const cv=$('ph-cover');if(e&&e.cover_url){if(cv.getAttribute('src')!==e.cover_url)cv.src=e.cover_url;cv.alt='Portada de '+e.name;cv.classList.toggle('corte',sinFondo(e.cover_url));cv.hidden=false}else cv.hidden=true;$('pagehead').classList.toggle('con-portada',!!e?.cover_url);
   if(!e||!S.loaded){m.innerHTML='';c.innerHTML='';return}
   const st=e.stages||[],op=st.some(isOpen),ins=S.parts.filter(p=>joined(p.id,e.id)).length,mine=S.me&&joined(S.me.id,e.id);
   m.innerHTML=`<span${op&&e.visible?' class="on"':''}>${!e.visible?'Inscripciones cerradas':op?'Inscripciones abiertas':'Próximamente'}</span><span>${e.modalidad==='virtual'?'Virtual':'Presencial'}</span><span>${esc(evMeta(e))}</span><span>${precio(e)?cop(precio(e)):'Gratis'}</span><span>${ins} ${ins===1?'inscrito':'inscritos'}</span>`;
@@ -181,7 +183,7 @@ function homeView(){
     <details><summary>¿Quién ve mis datos?</summary><p>Tu correo, cédula, celular y dirección solo los ve el organizador. En la clasificación solo aparece tu nombre.</p></details></section>`;
   const card=e=>{const st=e.stages||[],n=st.length,ins=S.parts.filter(p=>joined(p.id,e.id)).length,mine=S.me&&joined(S.me.id,e.id),d=st.filter(x=>S.mine[x.id]?.ended_at).length,op=st.some(isOpen);
     const tags=`<div class="tag"><span${op&&e.visible?' class="on"':''}>${!e.visible?'Inscripciones cerradas':op?'Abierto':'Próximamente'}</span><span>${e.modalidad==='virtual'?'Virtual':'Presencial'}</span></div><span class="prc">${precio(e)?cop(precio(e)):'Gratis'}</span>`;
-    return`<a class="evcard" href="#${esc(e.id)}" style="--ev:${esc(e.color)}">${e.cover_url?`<img class="ev-cover" src="${esc(e.cover_url)}" alt="Portada de ${esc(e.name)}" loading="lazy"><div class="ev-tags">${tags}</div>`:`<div class="ev-art">${tags}${medalImg(e)}</div>`}<div class="evbody">
+    return`<a class="evcard" href="#${esc(e.id)}" style="--ev:${esc(e.color)}">${e.cover_url?`<img class="ev-cover${sinFondo(e.cover_url)?' corte':''}" src="${esc(e.cover_url)}" alt="Portada de ${esc(e.name)}" loading="lazy"><div class="ev-tags">${tags}</div>`:`<div class="ev-art">${tags}${medalImg(e)}</div>`}<div class="evbody">
       <h2>${esc(e.name)}</h2>${e.tagline?`<p class="desc">${esc(e.tagline)}</p>`:''}<p class="note" style="margin:4px 0 0">${evMeta(e)} · ${ins} ${ins===1?'inscrito':'inscritos'}</p>
       <div class="cta">${mine?`<span class="pill ok">${d===n&&n?'¡Completado!':'Inscrito · '+d+' de '+n}</span>${d===n&&n&&e.pide_envio&&!S.envios[e.id]?'<span class="pill warn">Falta tu dirección de envío</span>':''}`:S.me&&inscrito(S.me.id,e.id)?'<span class="pill warn">Pago pendiente</span>':''}<span class="b go">${mine?'Entrar':'Ver evento'}</span></div></div></a>`};
   const mios=S.me?evs().filter(e=>!e.visible&&joined(S.me.id,e.id)):[];
@@ -347,7 +349,7 @@ function adminView(){
   <div class="row"><label class="chk"><input type="checkbox" id="cfg-env" ${E.pide_envio?'checked':''}>Al terminar, pedir dirección para enviar</label><input id="cfg-envt" value="${esc(E.envio_texto||'')}" maxlength="80" placeholder="Ej.: tu medalla y tu gorro de Navidad" style="flex:1 1 14em" aria-label="Qué se envía"></div>
   <div class="row"><label class="b"><input class="sr" type="file" accept="image/png,image/jpeg,image/webp" id="cfg-medal">${E.medal_url?'Cambiar imagen de la medalla':'Subir imagen de la medalla'}</label>${E.medal_url?'<button class="b" data-act="nomedal">Quitar imagen</button>':''}</div>
   </div></div>
-  <label class="f">Imagen de portada</label><div class="cfg-cover">${E.cover_url?`<img class="ev-cover" src="${esc(E.cover_url)}" alt="Portada de ${esc(E.name)}">`:''}<div><p class="note">Sale en la tarjeta del evento y arriba en su página. Queda mejor horizontal (1600 × 900). Si es cuadrada o vertical, se ve completa con el fondo difuminado. Se publica apenas la subes.</p>
+  <label class="f">Imagen de portada</label><div class="cfg-cover">${E.cover_url?`<img class="ev-cover${sinFondo(E.cover_url)?' corte':''}" style="--ev:${esc(E.color)}" src="${esc(E.cover_url)}" alt="Portada de ${esc(E.name)}">`:''}<div><p class="note">Sale en la tarjeta del evento y arriba en su página. Queda mejor horizontal (1600 × 900). Si es cuadrada o vertical, se ve completa con el fondo difuminado. Si es un PNG sin fondo, se ve sobre el color del evento. Se publica apenas la subes.</p>
   <div class="row"><label class="b"><input class="sr" type="file" accept="image/png,image/jpeg,image/webp" id="cfg-cover">${E.cover_url?'Cambiar portada':'Subir portada'}</label>${E.cover_url?'<button class="b" data-act="nocover">Quitar portada</button>':''}</div></div></div>
   <label class="f">Etapas</label><p class="note">Una etapa se desbloquea si la marcas como habilitada o cuando llega su fecha de apertura (hora de Colombia). Todas las etapas, de cualquier evento, toman el tiempo y la ruta con el GPS del celular: no hay que activar nada.</p>${es.map((s,i)=>`<div class="edit"><input id="st-n-${i}" data-i="${i}" data-k="name" value="${esc(s.name)}" aria-label="Nombre etapa ${i+1}"><textarea id="st-d-${i}" data-i="${i}" data-k="desc" rows="2" aria-label="Descripción etapa ${i+1}" placeholder="Descripción o instrucciones">${esc(s.desc)}</textarea>
     <div class="row"><label class="chk">Distancia <input type="number" id="st-k-${i}" data-i="${i}" data-k="km" value="${esc(s.km??'')}" min="0" step="0.1" inputmode="decimal" style="width:6em"> km</label><label class="chk"><input type="checkbox" id="st-o-${i}" data-i="${i}" data-k="open" ${s.open?'checked':''}>Habilitada ya</label><label class="chk">Abre el <input type="date" id="st-f-${i}" data-i="${i}" data-k="date" value="${esc(s.date||'')}" style="width:auto"></label><button class="b" data-act="rm" data-i="${i}" aria-label="Quitar etapa ${i+1}">Quitar</button></div></div>`).join('')}
@@ -406,10 +408,18 @@ async function medalMail(file){const bm=await createImageBitmap(file),k=Math.min
 // Supabase admite hasta 3 MB por imagen: una medalla más pesada se reduce, sin perder la transparencia
 async function medalFit(file){if(file.size<2.5e6)return file;const bm=await createImageBitmap(file),k=Math.min(1,900/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bm,0,0,c.width,c.height);return new Promise((r,ko)=>c.toBlob(b=>b?r(b):ko(new Error('imagen')),'image/png'))}
 // Portada siempre en 16:9. Lo que ya es casi horizontal se recorta un poco; un afiche cuadrado o vertical queda completo sobre su propia imagen difuminada
-async function coverImg(file){const bm=await createImageBitmap(file),W=1600,H=900,q=bm.width/bm.height,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingQuality='high';
+// Un PNG sin fondo conserva la transparencia: solo se le quitan los bordes vacíos
+async function recorte(bm){const k=Math.min(1,1200/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bm,0,0,c.width,c.height);
+  const {width:w,height:h}=c,d=x.getImageData(0,0,w,h).data;let l=w,t=h,R=-1,B=-1,vacios=0;
+  for(let y=0,i=3;y<h;y++)for(let z=0;z<w;z++,i+=4){if(d[i]<16)vacios++;else{if(z<l)l=z;if(z>R)R=z;if(y<t)t=y;if(y>B)B=y}}
+  if(R<0||vacios<w*h*.03)return null;
+  for(let W=R-l+1,H=B-t+1,q=1;;q*=.8){const o=document.createElement('canvas');o.width=Math.round(W*q);o.height=Math.round(H*q);const y=o.getContext('2d');y.imageSmoothingQuality='high';y.drawImage(c,l,t,W,H,0,0,o.width,o.height);
+    const b=await new Promise((r,ko)=>o.toBlob(b=>b?r(b):ko(new Error('imagen')),'image/png'));if(b.size<2.8e6)return b}}
+async function coverImg(file){const bm=await createImageBitmap(file),png=file.type==='image/jpeg'?null:await recorte(bm);if(png)return png;
+  const W=1600,H=900,q=bm.width/bm.height,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingQuality='high';
   const put=(im,k)=>{const w=im.width*k,h=im.height*k;x.drawImage(im,(W-w)/2,(H-h)/2,w,h)},fill=Math.max(W/bm.width,H/bm.height);
   x.fillStyle='#fff';x.fillRect(0,0,W,H);
-  if(q>=1.5&&q<=2.1)put(bm,fill);
+  if(q>=1.65&&q<=1.95)put(bm,fill);
   else{/* reducir mucho y volver a ampliar difumina en cualquier navegador */const t=document.createElement('canvas'),k=24/Math.max(bm.width,bm.height);t.width=Math.max(2,Math.round(bm.width*k));t.height=Math.max(2,Math.round(bm.height*k));const y=t.getContext('2d');y.fillStyle='#fff';y.fillRect(0,0,t.width,t.height);y.drawImage(bm,0,0,t.width,t.height);
     put(t,Math.max(W/t.width,H/t.height)*1.1);x.fillStyle='rgba(0,0,0,.25)';x.fillRect(0,0,W,H);put(bm,Math.min(W/bm.width,H/bm.height))}
   return new Promise((r,ko)=>c.toBlob(b=>b?r(b):ko(new Error('imagen')),'image/jpeg',.86))}
@@ -603,7 +613,7 @@ document.addEventListener('change',async e=>{if(e.target.id!=='cfg-medal'||!e.ta
     await load();toast('Medalla actualizada')}catch(err){console.error(err);toast('No se pudo subir la imagen.')}
   i.value=''});
 document.addEventListener('change',async e=>{if(e.target.id!=='cfg-cover'||!e.target.files[0])return;const i=e.target,ev=S.adEv;toast('Subiendo portada…');
-  try{const path='portadas/'+ev+'-'+Date.now()+'.jpg',up=await sb.storage.from('publico').upload(path,await coverImg(i.files[0]),{contentType:'image/jpeg'});if(up.error)throw up.error;
+  try{const img=await coverImg(i.files[0]),path='portadas/'+ev+'-'+Date.now()+(img.type==='image/png'?'.png':'.jpg'),up=await sb.storage.from('publico').upload(path,img,{contentType:img.type});if(up.error)throw up.error;
     const {error}=await sb.from('events').update({cover_url:sb.storage.from('publico').getPublicUrl(path).data.publicUrl}).eq('id',ev);if(error)throw error;
     if(S.editStages)syncEdit();await load();toast('Portada actualizada')}catch(err){console.error(err);toast('No se pudo subir la portada. Prueba con una imagen JPG o PNG.')}
   i.value=''});
