@@ -35,6 +35,7 @@ Página web de eventos deportivos de Colombia Running, presenciales y virtuales.
 | `supabase/009_descuentos_envios.sql` | Códigos de descuento (porcentaje o pesos, límite de usos y vencimiento) y dirección de envío del premio al terminar un evento |
 | `supabase/functions/wompi/` | Función de Supabase que firma los pagos y recibe los eventos de Wompi |
 | `medallas/` | Imágenes de medallas que vienen con la página |
+| `supabase/011_eliminar_evento.sql` | Eliminar un evento desde el panel, con copia de respaldo en `eventos_eliminados`. Ejecútalo después de `010` |
 | `supabase/003_gamificacion.sql` | Puntos, medalla virtual, premios, canjes, check-in y publicidad. Ejecútalo después de `schema.sql` |
 | `gam.js`, `gam.css` | Pantallas del pasaporte, la medalla, el catálogo, las historias y el panel de premios |
 
