@@ -111,7 +111,7 @@ const ini=n=>(n||'').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').to
 /* Las portadas sin fondo se guardan en PNG y se ven sobre el color del evento; las demás son JPG */
 const sinFondo=u=>/\.png$/i.test(u||'');
 function headExtras(e){const pm=$('ph-medal'),m=$('ph-meta'),c=$('ph-cta');
-  if(e&&e.medal_url){if(pm.getAttribute('src')!==e.medal_url)pm.src=e.medal_url;pm.alt='Medalla de '+e.name;pm.hidden=false}else pm.hidden=true;
+  if(e&&e.medal_url&&!e.cover_url){/* con portada, la medalla no se repite al lado */if(pm.getAttribute('src')!==e.medal_url)pm.src=e.medal_url;pm.alt='Medalla de '+e.name;pm.hidden=false}else pm.hidden=true;
   const cv=$('ph-cover');if(e&&e.cover_url){if(cv.getAttribute('src')!==e.cover_url)cv.src=e.cover_url;cv.alt='Portada de '+e.name;cv.classList.toggle('corte',sinFondo(e.cover_url));cv.hidden=false}else cv.hidden=true;$('pagehead').classList.toggle('con-portada',!!e?.cover_url);
   if(!e||!S.loaded){m.innerHTML='';c.innerHTML='';return}
   const st=e.stages||[],op=st.some(isOpen),ins=S.parts.filter(p=>joined(p.id,e.id)).length,mine=S.me&&joined(S.me.id,e.id);
