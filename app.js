@@ -403,6 +403,8 @@ async function shrink(file){try{const bm=await createImageBitmap(file),k=Math.mi
 
 // Copia de la medalla con fondo blanco para el correo: muchos programas de correo pintan de negro la transparencia
 async function medalMail(file){const bm=await createImageBitmap(file),k=Math.min(1,480/bm.width),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);return new Promise((r,ko)=>c.toBlob(b=>b?r(b):ko(new Error('imagen')),'image/jpeg',.88))}
+// Supabase admite hasta 3 MB por imagen: una medalla más pesada se reduce, sin perder la transparencia
+async function medalFit(file){if(file.size<2.5e6)return file;const bm=await createImageBitmap(file),k=Math.min(1,900/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bm,0,0,c.width,c.height);return new Promise((r,ko)=>c.toBlob(b=>b?r(b):ko(new Error('imagen')),'image/png'))}
 // Portada siempre en 16:9. Lo que ya es casi horizontal se recorta un poco; un afiche cuadrado o vertical queda completo sobre su propia imagen difuminada
 async function coverImg(file){const bm=await createImageBitmap(file),W=1600,H=900,q=bm.width/bm.height,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingQuality='high';
   const put=(im,k)=>{const w=im.width*k,h=im.height*k;x.drawImage(im,(W-w)/2,(H-h)/2,w,h)},fill=Math.max(W/bm.width,H/bm.height);
@@ -589,10 +591,14 @@ document.addEventListener('submit',async e=>{
   finally{btn.disabled=false}
 });
 
+/* La página se redibuja cada pocos segundos. Si pasa mientras alguien elige un archivo, el botón original ya no está
+   en la página y su "change" no llega a document: se vuelve a poner un instante, oculto, para que la imagen sí se suba. */
+document.addEventListener('click',e=>{const i=e.target;if(!i.matches?.('input[type=file]')||i.vigilado)return;i.vigilado=true;
+  i.addEventListener('change',()=>{if(i.isConnected)return;const h=document.createElement('div');h.hidden=true;h.append(i);document.body.append(h);i.dispatchEvent(new Event('change',{bubbles:true}));h.remove()})});
 document.addEventListener('change',async e=>{if(e.target.id!=='cfg-medal'||!e.target.files[0])return;const i=e.target;toast('Subiendo imagen…');
-  try{const f=i.files[0],ext=(f.type.split('/')[1]||'png').replace('jpeg','jpg'),path='medallas/'+S.adEv+'-'+Date.now()+'.'+ext;
-    const up=await sb.storage.from('publico').upload(path,f,{contentType:f.type,upsert:true});if(up.error)throw up.error;
-    try{await sb.storage.from('publico').upload(path.replace(/\.\w+$/,'-correo.jpg'),await medalMail(f),{contentType:'image/jpeg',upsert:true})}catch(er){console.warn(er)}
+  try{const f=await medalFit(i.files[0]),ext=(f.type.split('/')[1]||'png').replace('jpeg','jpg'),path='medallas/'+S.adEv+'-'+Date.now()+'.'+ext;
+    const up=await sb.storage.from('publico').upload(path,f,{contentType:f.type});if(up.error)throw up.error;
+    try{await sb.storage.from('publico').upload(path.replace(/\.\w+$/,'-correo.jpg'),await medalMail(f),{contentType:'image/jpeg'})}catch(er){console.warn(er)}
     const url=sb.storage.from('publico').getPublicUrl(path).data.publicUrl;const {error}=await sb.from('events').update({medal_url:url}).eq('id',S.adEv);if(error)throw error;
     await load();toast('Medalla actualizada')}catch(err){console.error(err);toast('No se pudo subir la imagen.')}
   i.value=''});
