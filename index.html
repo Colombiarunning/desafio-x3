@@ -60,8 +60,9 @@ nav svg,.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stro
 .ph-cta{margin-top:16px}.ph-cta:empty{display:none}
 .ph-medal{width:clamp(110px,17vw,190px);height:auto;filter:drop-shadow(0 14px 22px rgba(0,0,0,.45));transform:rotate(-5deg)}
 .ph-cover{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:18px;box-shadow:0 18px 40px -14px rgba(0,0,0,.6)}
+.ph-cover.corte{aspect-ratio:auto;max-height:300px;object-fit:contain;border-radius:0;box-shadow:none;filter:drop-shadow(0 16px 22px rgba(0,0,0,.45))}
 @media(min-width:960px){.con-portada .ph-in{grid-template-columns:minmax(0,1fr) auto minmax(0,440px);gap:28px}.con-portada .ph-medal{width:130px}}
-@media(max-width:959px){.ph-cover{grid-column:1/-1;order:-1}}
+@media(max-width:959px){.ph-cover{grid-column:1/-1;order:-1}.ph-cover.corte{max-height:240px}}
 main{flex:1;padding-block:24px 48px}
 #view.narrow{max-width:780px;margin-inline:auto}
 /* Tarjetas y texto */
@@ -173,6 +174,7 @@ tr.first td{font-weight:700}
 .ev-art .tag span.on{background:#fff;color:#16130f}
 .ev-art .prc{position:absolute;top:14px;right:14px;background:#fff;color:#16130f;font:800 18px/1 'Barlow Condensed',sans-serif;padding:7px 12px;border-radius:999px}
 .ev-cover{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--ev,var(--soft))}
+.ev-cover.corte{object-fit:contain;padding:14px;background:linear-gradient(135deg,var(--ev),color-mix(in srgb,var(--ev) 45%,#000))}
 .ev-tags{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 20px 0}.ev-tags .tag{display:flex;gap:6px;flex-wrap:wrap}.ev-tags .tag span{background:var(--soft);border:1px solid var(--line);font-weight:700;font-size:13px;padding:3px 10px;border-radius:999px}.ev-tags .tag span.on{background:var(--ev);border-color:var(--ev);color:#fff}.ev-tags .prc{font:800 22px/1 'Barlow Condensed',sans-serif;white-space:nowrap}.ev-tags+.evbody{padding-top:10px}
 .cfg-cover{display:flex;flex-wrap:wrap;gap:16px;align-items:center}.cfg-cover .ev-cover{flex:0 1 320px;border-radius:14px;border:1px solid var(--line)}.cfg-cover>div{flex:1 1 260px}
 .evbody{display:flex;flex-direction:column;gap:4px;padding:18px 20px 20px;flex:1}
