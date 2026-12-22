@@ -110,6 +110,7 @@ document.addEventListener('click',e=>{if(e.target.id==='live-fit'&&map&&S.livePo
 const ini=n=>(n||'').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
 function headExtras(e){const pm=$('ph-medal'),m=$('ph-meta'),c=$('ph-cta');
   if(e&&e.medal_url){if(pm.getAttribute('src')!==e.medal_url)pm.src=e.medal_url;pm.alt='Medalla de '+e.name;pm.hidden=false}else pm.hidden=true;
+  const cv=$('ph-cover');if(e&&e.cover_url){if(cv.getAttribute('src')!==e.cover_url)cv.src=e.cover_url;cv.alt='Portada de '+e.name;cv.hidden=false}else cv.hidden=true;$('pagehead').classList.toggle('con-portada',!!e?.cover_url);
   if(!e||!S.loaded){m.innerHTML='';c.innerHTML='';return}
   const st=e.stages||[],op=st.some(isOpen),ins=S.parts.filter(p=>joined(p.id,e.id)).length,mine=S.me&&joined(S.me.id,e.id);
   m.innerHTML=`<span${op&&e.visible?' class="on"':''}>${!e.visible?'Inscripciones cerradas':op?'Inscripciones abiertas':'Próximamente'}</span><span>${e.modalidad==='virtual'?'Virtual':'Presencial'}</span><span>${esc(evMeta(e))}</span><span>${precio(e)?cop(precio(e)):'Gratis'}</span><span>${ins} ${ins===1?'inscrito':'inscritos'}</span>`;
@@ -179,7 +180,8 @@ function homeView(){
     <details><summary>¿Tengo otra pregunta?</summary><p>Escríbenos por <a href="https://wa.me/573208934430" target="_blank" rel="noopener">WhatsApp al 320 893 4430</a> o por Instagram a <a href="https://www.instagram.com/colombiarunningofc" target="_blank" rel="noopener">@colombiarunningofc</a>.</p></details>
     <details><summary>¿Quién ve mis datos?</summary><p>Tu correo, cédula, celular y dirección solo los ve el organizador. En la clasificación solo aparece tu nombre.</p></details></section>`;
   const card=e=>{const st=e.stages||[],n=st.length,ins=S.parts.filter(p=>joined(p.id,e.id)).length,mine=S.me&&joined(S.me.id,e.id),d=st.filter(x=>S.mine[x.id]?.ended_at).length,op=st.some(isOpen);
-    return`<a class="evcard" href="#${esc(e.id)}" style="--ev:${esc(e.color)}"><div class="ev-art"><div class="tag"><span${op&&e.visible?' class="on"':''}>${!e.visible?'Inscripciones cerradas':op?'Abierto':'Próximamente'}</span><span>${e.modalidad==='virtual'?'Virtual':'Presencial'}</span></div><span class="prc">${precio(e)?cop(precio(e)):'Gratis'}</span>${medalImg(e)}</div><div class="evbody">
+    const tags=`<div class="tag"><span${op&&e.visible?' class="on"':''}>${!e.visible?'Inscripciones cerradas':op?'Abierto':'Próximamente'}</span><span>${e.modalidad==='virtual'?'Virtual':'Presencial'}</span></div><span class="prc">${precio(e)?cop(precio(e)):'Gratis'}</span>`;
+    return`<a class="evcard" href="#${esc(e.id)}" style="--ev:${esc(e.color)}">${e.cover_url?`<img class="ev-cover" src="${esc(e.cover_url)}" alt="Portada de ${esc(e.name)}" loading="lazy"><div class="ev-tags">${tags}</div>`:`<div class="ev-art">${tags}${medalImg(e)}</div>`}<div class="evbody">
       <h2>${esc(e.name)}</h2>${e.tagline?`<p class="desc">${esc(e.tagline)}</p>`:''}<p class="note" style="margin:4px 0 0">${evMeta(e)} · ${ins} ${ins===1?'inscrito':'inscritos'}</p>
       <div class="cta">${mine?`<span class="pill ok">${d===n&&n?'¡Completado!':'Inscrito · '+d+' de '+n}</span>${d===n&&n&&e.pide_envio&&!S.envios[e.id]?'<span class="pill warn">Falta tu dirección de envío</span>':''}`:S.me&&inscrito(S.me.id,e.id)?'<span class="pill warn">Pago pendiente</span>':''}<span class="b go">${mine?'Entrar':'Ver evento'}</span></div></div></a>`};
   const mios=S.me?evs().filter(e=>!e.visible&&joined(S.me.id,e.id)):[];
@@ -345,6 +347,8 @@ function adminView(){
   <div class="row"><label class="chk"><input type="checkbox" id="cfg-env" ${E.pide_envio?'checked':''}>Al terminar, pedir dirección para enviar</label><input id="cfg-envt" value="${esc(E.envio_texto||'')}" maxlength="80" placeholder="Ej.: tu medalla y tu gorro de Navidad" style="flex:1 1 14em" aria-label="Qué se envía"></div>
   <div class="row"><label class="b"><input class="sr" type="file" accept="image/png,image/jpeg,image/webp" id="cfg-medal">${E.medal_url?'Cambiar imagen de la medalla':'Subir imagen de la medalla'}</label>${E.medal_url?'<button class="b" data-act="nomedal">Quitar imagen</button>':''}</div>
   </div></div>
+  <label class="f">Imagen de portada</label><div class="cfg-cover">${E.cover_url?`<img class="ev-cover" src="${esc(E.cover_url)}" alt="Portada de ${esc(E.name)}">`:''}<div><p class="note">Sale en la tarjeta del evento y arriba en su página. Queda mejor horizontal (1600 × 900). Si es cuadrada o vertical, se ve completa con el fondo difuminado. Se publica apenas la subes.</p>
+  <div class="row"><label class="b"><input class="sr" type="file" accept="image/png,image/jpeg,image/webp" id="cfg-cover">${E.cover_url?'Cambiar portada':'Subir portada'}</label>${E.cover_url?'<button class="b" data-act="nocover">Quitar portada</button>':''}</div></div></div>
   <label class="f">Etapas</label><p class="note">Una etapa se desbloquea si la marcas como habilitada o cuando llega su fecha de apertura (hora de Colombia). Todas las etapas, de cualquier evento, toman el tiempo y la ruta con el GPS del celular: no hay que activar nada.</p>${es.map((s,i)=>`<div class="edit"><input id="st-n-${i}" data-i="${i}" data-k="name" value="${esc(s.name)}" aria-label="Nombre etapa ${i+1}"><textarea id="st-d-${i}" data-i="${i}" data-k="desc" rows="2" aria-label="Descripción etapa ${i+1}" placeholder="Descripción o instrucciones">${esc(s.desc)}</textarea>
     <div class="row"><label class="chk">Distancia <input type="number" id="st-k-${i}" data-i="${i}" data-k="km" value="${esc(s.km??'')}" min="0" step="0.1" inputmode="decimal" style="width:6em"> km</label><label class="chk"><input type="checkbox" id="st-o-${i}" data-i="${i}" data-k="open" ${s.open?'checked':''}>Habilitada ya</label><label class="chk">Abre el <input type="date" id="st-f-${i}" data-i="${i}" data-k="date" value="${esc(s.date||'')}" style="width:auto"></label><button class="b" data-act="rm" data-i="${i}" aria-label="Quitar etapa ${i+1}">Quitar</button></div></div>`).join('')}
   <div class="row"><button class="b" data-act="add">Añadir etapa</button><button class="b go" data-act="save">Guardar</button></div>
@@ -399,6 +403,14 @@ async function shrink(file){try{const bm=await createImageBitmap(file),k=Math.mi
 
 // Copia de la medalla con fondo blanco para el correo: muchos programas de correo pintan de negro la transparencia
 async function medalMail(file){const bm=await createImageBitmap(file),k=Math.min(1,480/bm.width),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);return new Promise((r,ko)=>c.toBlob(b=>b?r(b):ko(new Error('imagen')),'image/jpeg',.88))}
+// Portada siempre en 16:9. Lo que ya es casi horizontal se recorta un poco; un afiche cuadrado o vertical queda completo sobre su propia imagen difuminada
+async function coverImg(file){const bm=await createImageBitmap(file),W=1600,H=900,q=bm.width/bm.height,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingQuality='high';
+  const put=(im,k)=>{const w=im.width*k,h=im.height*k;x.drawImage(im,(W-w)/2,(H-h)/2,w,h)},fill=Math.max(W/bm.width,H/bm.height);
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  if(q>=1.5&&q<=2.1)put(bm,fill);
+  else{/* reducir mucho y volver a ampliar difumina en cualquier navegador */const t=document.createElement('canvas'),k=24/Math.max(bm.width,bm.height);t.width=Math.max(2,Math.round(bm.width*k));t.height=Math.max(2,Math.round(bm.height*k));const y=t.getContext('2d');y.fillStyle='#fff';y.fillRect(0,0,t.width,t.height);y.drawImage(bm,0,0,t.width,t.height);
+    put(t,Math.max(W/t.width,H/t.height)*1.1);x.fillStyle='rgba(0,0,0,.25)';x.fillRect(0,0,W,H);put(bm,Math.min(W/bm.width,H/bm.height))}
+  return new Promise((r,ko)=>c.toBlob(b=>b?r(b):ko(new Error('imagen')),'image/jpeg',.86))}
 function congrats(sid,t){cgStage=sid;$('cg-story').dataset.s=sid;$('cg-stage').textContent=allStages().find(s=>s.id===sid)?.name||'';
   const E=evOfStage(sid),full=E&&(E.stages||[]).every(s=>S.mine[s.id]?.ended_at);$('cg-medal').hidden=!(full&&E.medal_url);if(full&&E.medal_url)$('cg-medal').src=E.medal_url;
   $('cg-story').hidden=!E?.pasaporte;$('cg-pts').hidden=!E?.pasaporte;
@@ -522,6 +534,7 @@ document.addEventListener('click',async e=>{
     else if(a==='paymark'){await rpc('admin_marcar_pago',{p_pid:b.dataset.u,p_event:S.adEv,p_pagada:b.dataset.v==='1'});await load();toast(b.dataset.v==='1'?'Marcado como pagado':'Pago quitado')}
     else if(a==='join'){await rpc('join_event',{...who(),p_event:S.ev});S.ins.push({participant_id:S.me.id,event_id:S.ev});render();toast('¡Listo! Ya estás inscrito en '+(cur()?.name||'el evento')+'.');load()}
     else if(a==='nomedal'){const {error}=await sb.from('events').update({medal_url:null}).eq('id',S.adEv);if(error)throw error;await load();toast('Imagen quitada')}
+    else if(a==='nocover'){const {error}=await sb.from('events').update({cover_url:null}).eq('id',S.adEv);if(error)throw error;syncEdit();await load();toast('Portada quitada')}
     else if(a==='add'){syncEdit();S.editStages.push({id:S.adEv.slice(0,20)+'-'+Date.now().toString(36),name:'Etapa '+(S.editStages.length+1),desc:'',km:'',open:false,date:''});render()}
     else if(a==='estado'){const E=evById(b.dataset.ev),v=b.dataset.v==='1';if(!E||E.visible===v)return;const {error}=await sb.from('events').update({visible:v}).eq('id',E.id);if(error)throw error;E.visible=v;document.activeElement?.blur();soft();toast(E.name+(v?' está activo: ya sale en la página.':' está inactivo: no recibe inscripciones nuevas.'))}
     else if(a==='delask'){S.delEv=S.delEv===b.dataset.ev?null:b.dataset.ev;document.activeElement?.blur();soft();$('del-name')?.focus()}
@@ -582,6 +595,11 @@ document.addEventListener('change',async e=>{if(e.target.id!=='cfg-medal'||!e.ta
     try{await sb.storage.from('publico').upload(path.replace(/\.\w+$/,'-correo.jpg'),await medalMail(f),{contentType:'image/jpeg',upsert:true})}catch(er){console.warn(er)}
     const url=sb.storage.from('publico').getPublicUrl(path).data.publicUrl;const {error}=await sb.from('events').update({medal_url:url}).eq('id',S.adEv);if(error)throw error;
     await load();toast('Medalla actualizada')}catch(err){console.error(err);toast('No se pudo subir la imagen.')}
+  i.value=''});
+document.addEventListener('change',async e=>{if(e.target.id!=='cfg-cover'||!e.target.files[0])return;const i=e.target,ev=S.adEv;toast('Subiendo portada…');
+  try{const path='portadas/'+ev+'-'+Date.now()+'.jpg',up=await sb.storage.from('publico').upload(path,await coverImg(i.files[0]),{contentType:'image/jpeg'});if(up.error)throw up.error;
+    const {error}=await sb.from('events').update({cover_url:sb.storage.from('publico').getPublicUrl(path).data.publicUrl}).eq('id',ev);if(error)throw error;
+    if(S.editStages)syncEdit();await load();toast('Portada actualizada')}catch(err){console.error(err);toast('No se pudo subir la portada. Prueba con una imagen JPG o PNG.')}
   i.value=''});
 document.addEventListener('change',async e=>{const i=e.target;if(!i.matches('input[type=file][data-s],#cg-file')||!i.files[0])return;
   const sid=i.id==='cg-file'?cgStage:i.dataset.s;if(!sid||!S.me)return;$('modal').hidden=true;toast('Subiendo foto…');
