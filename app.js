@@ -141,8 +141,9 @@ function render(){
   tick();
 }
 /* Refresco en segundo plano: no debe borrar lo que la persona está escribiendo */
-function soft(){const a=document.activeElement;if(a&&a.matches('input:not([type=file]):not([type=checkbox]),textarea,select')&&$('view').contains(a)){clearTimeout(soft.t);soft.t=setTimeout(soft,1500);return}
-  const keep={};$('view').querySelectorAll('input[id]:not([type=file]),textarea[id],select[id]').forEach(i=>{keep[i.id]=i.type==='checkbox'?{c:i.checked,d:i.defaultChecked}:{v:i.value,d:i.defaultValue,t:i.type}});
+/* etapas=true: se añadió o quitó una etapa; sus campos ya están en S.editStages y su número pudo cambiar */
+function soft(etapas){const a=document.activeElement;if(a&&a.matches('input:not([type=file]):not([type=checkbox]),textarea,select')&&$('view').contains(a)){clearTimeout(soft.t);soft.t=setTimeout(soft,1500,etapas);return}
+  const keep={};$('view').querySelectorAll('input[id]:not([type=file]),textarea[id],select[id]').forEach(i=>{if(etapas&&i.dataset.k)return;keep[i.id]=i.type==='checkbox'?{c:i.checked,d:i.defaultChecked}:{v:i.value,d:i.defaultValue,t:i.type}});
   render();
   for(const id in keep){const i=document.getElementById(id),k=keep[id];if(!i||!$('view').contains(i))continue;
     if(i.type==='checkbox'){if(k.c!==k.d)i.checked=k.c}else{if(k.v!==k.d&&k.v!==i.value)i.value=k.v;if(k.t==='text'&&i.type==='password'){i.type='text';const b=document.querySelector('[data-pw="'+id+'"]');if(b)b.textContent='Ocultar'}}}}
@@ -235,13 +236,14 @@ function pwCard(){if(!S.me||S.hasPass!==false&&!S.showPw)return'';
   return`<div class="card" style="border:2px solid var(--yel)"><h3>${S.hasPass===false?'Crea tu contraseña':'Cambiar contraseña'}</h3><p class="desc">${S.hasPass===false?'Así podrás entrar con tu cédula y contraseña desde cualquier celular o computador.':''}</p>
     <form id="setpw">${PW('sp-pass','Nueva contraseña (mínimo 6 caracteres)','new-password')}${PW('sp-pass2','Repite la contraseña','new-password')}<div class="row"><button class="b go" type="submit">Guardar contraseña</button>${S.hasPass===false?'':'<button type="button" class="b" data-act="pwclose">Cancelar</button>'}</div></form></div>`}
 
+function sobreCard(E){const d=(E.descripcion||'').trim();return d?`<section class="card" id="sobre"><h2 class="big" style="font-size:30px">Sobre el evento</h2><p class="sobre">${esc(d)}</p></section>`:''}
 function meView(){
   if(!stages().length)return'<div class="card"><h3>El desafío aún no tiene etapas</h3><p class="desc">El organizador todavía lo está preparando.</p></div>';
   const E=cur();
-  if(!S.me)return(E.registro_simple&&!S.quickAuth?quickView(E):authView(E))+inscritosCard(E);
+  if(!S.me)return sobreCard(E)+(E.registro_simple&&!S.quickAuth?quickView(E):authView(E))+inscritosCard(E);
   const pw=E.registro_simple&&!joined(S.me.id,E.id)?'':pwCard();
-  if(!joined(S.me.id,E.id))return pw+joinView(E)+inscritosCard(E);
-  return pw+eventMine(E)+inscritosCard(E);
+  if(!joined(S.me.id,E.id))return pw+sobreCard(E)+joinView(E)+inscritosCard(E);
+  return pw+eventMine(E)+sobreCard(E)+inscritosCard(E);
 }
 function payBox(E){const pend=inscrito(S.me.id,E.id),P=S.pay[E.id]||{},w=P.waiting;
   const msg=w?'<p class="note"><b>Confirmando tu pago con Wompi…</b> Esto toma unos segundos. No cierres esta página.</p>'
@@ -340,6 +342,7 @@ function adminView(){
   <div class="evedit">${medalImg(E)}<div>
   <label class="f" for="cfg-name">Nombre del evento</label><input id="cfg-name" value="${esc(E.name)}" maxlength="80">
   <label class="f" for="cfg-tag">Frase corta</label><input id="cfg-tag" value="${esc(E.tagline||'')}" maxlength="140" placeholder="Ej.: Carrera navideña virtual">
+  <label class="f" for="cfg-desc">Descripción del evento</label><textarea id="cfg-desc" rows="6" maxlength="1000" aria-describedby="cfg-desc-n" placeholder="Cuenta de qué se trata, para quién es, cuándo y dónde se corre, y qué recibe quien participa.">${esc(E.descripcion||'')}</textarea><p class="note" id="cfg-desc-n">Sale en la página del evento, en "Sobre el evento". Máximo 1.000 caracteres; se respetan los renglones que dejes. Toca Guardar para publicarla.</p>
   <div class="row"><label class="chk">Modalidad <select id="cfg-mod" style="width:auto"><option value="presencial" ${E.modalidad==='presencial'?'selected':''}>Presencial</option><option value="virtual" ${E.modalidad==='virtual'?'selected':''}>Virtual</option></select></label>
   <label class="chk">Color <input type="color" id="cfg-col" value="${esc(E.color)}" style="width:56px;padding:2px"></label>
   <label class="chk">Orden <input type="number" id="cfg-ord" value="${E.orden||0}" style="width:5em"></label>
@@ -537,12 +540,12 @@ document.addEventListener('click',async e=>{
     else if(a==='join'){await rpc('join_event',{...who(),p_event:S.ev});S.ins.push({participant_id:S.me.id,event_id:S.ev});render();toast('¡Listo! Ya estás inscrito en '+(cur()?.name||'el evento')+'.');load()}
     else if(a==='nomedal'){const {error}=await sb.from('events').update({medal_url:null}).eq('id',S.adEv);if(error)throw error;await load();toast('Imagen quitada')}
     else if(a==='nocover'){const {error}=await sb.from('events').update({cover_url:null}).eq('id',S.adEv);if(error)throw error;syncEdit();await load();toast('Portada quitada')}
-    else if(a==='add'){syncEdit();S.editStages.push({id:S.adEv.slice(0,20)+'-'+Date.now().toString(36),name:'Etapa '+(S.editStages.length+1),desc:'',km:'',open:false,date:''});render()}
+    else if(a==='add'){syncEdit();S.editStages.push({id:S.adEv.slice(0,20)+'-'+Date.now().toString(36),name:'Etapa '+(S.editStages.length+1),desc:'',km:'',open:false,date:''});document.activeElement?.blur();soft(true)}
     else if(a==='estado'){const E=evById(b.dataset.ev),v=b.dataset.v==='1';if(!E||E.visible===v)return;const {error}=await sb.from('events').update({visible:v}).eq('id',E.id);if(error)throw error;E.visible=v;document.activeElement?.blur();soft();toast(E.name+(v?' está activo: ya sale en la página.':' está inactivo: no recibe inscripciones nuevas.'))}
     else if(a==='delask'){S.delEv=S.delEv===b.dataset.ev?null:b.dataset.ev;document.activeElement?.blur();soft();$('del-name')?.focus()}
     else if(a==='delno'){S.delEv=null;document.activeElement?.blur();soft()}
-    else if(a==='rm'){syncEdit();S.editStages.splice(+b.dataset.i,1);render()}
-    else if(a==='save'){syncEdit();const cfg={name:$('cfg-name').value.trim()||'Evento',tagline:$('cfg-tag').value.trim(),precio_cop:Math.max(0,Math.round(+$('cfg-pre').value||0))||null,modalidad:$('cfg-mod').value,color:$('cfg-col').value,orden:+$('cfg-ord').value||0,pide_envio:$('cfg-env').checked,envio_texto:$('cfg-envt').value.trim(),stages:S.editStages.filter(s=>String(s.name).trim())};
+    else if(a==='rm'){syncEdit();S.editStages.splice(+b.dataset.i,1);document.activeElement?.blur();soft(true)}
+    else if(a==='save'){syncEdit();const cfg={name:$('cfg-name').value.trim()||'Evento',tagline:$('cfg-tag').value.trim(),descripcion:$('cfg-desc').value.trim(),precio_cop:Math.max(0,Math.round(+$('cfg-pre').value||0))||null,modalidad:$('cfg-mod').value,color:$('cfg-col').value,orden:+$('cfg-ord').value||0,pide_envio:$('cfg-env').checked,envio_texto:$('cfg-envt').value.trim(),stages:S.editStages.filter(s=>String(s.name).trim())};
       const {error}=await sb.from('events').update(cfg).eq('id',S.adEv);if(error)throw error;Object.assign(evById(S.adEv),cfg);S.cfg=passEv();S.editStages=null;render();toast('Evento guardado')}
     else if(a==='csv'){const sv=S.ev;S.ev=S.adEv;const st=stages(),P=(S.ad?.participants||[]).filter(p=>inscrito(p.id,S.adEv)||joined(p.id,S.adEv)),R=S.ad?.runs||[],L=P.map(p=>({p,...totals(p.id,R)})).sort((x,y)=>y.n-x.n||x.t-y.t);S.ev=sv;
       const rows=[['Posición','Nombre','Correo','Cédula','Celular','Pago',...st.flatMap(s=>[s.name,s.name+' km',s.name+' validada']),'Etapas','Total']];

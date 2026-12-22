@@ -4,7 +4,7 @@ Página web de eventos deportivos de Colombia Running, presenciales y virtuales.
 
 - La portada lista los eventos visibles. Cada evento tiene su enlace: `/#navirunner`, `/#x3`, y su clasificación en `/#navirunner/clasificacion`.
 - El corredor crea una sola cuenta (nombre, correo, cédula, celular y contraseña; su usuario es la cédula) e inicia sesión desde cualquier dispositivo y se une a cada evento con un toque.
-- En `/#organizar` se elige el evento, se crean eventos nuevos (quedan inactivos hasta tocar "Activo"), se activan, desactivan o eliminan, se suben la imagen de portada y la de la medalla, y se configuran las etapas.
+- En `/#organizar` se elige el evento, se crean eventos nuevos (quedan inactivos hasta tocar "Activo"), se activan, desactivan o eliminan, se escribe su descripción, se suben la imagen de portada y la de la medalla, y se configuran las etapas.
 - El pasaporte de puntos funciona con los eventos marcados con `pasaporte` (el Desafío X3).
 
 - Los participantes se inscriben con nombre, correo y cédula, y autorizan el tratamiento de sus datos.
@@ -38,6 +38,7 @@ Página web de eventos deportivos de Colombia Running, presenciales y virtuales.
 | `supabase/011_eliminar_evento.sql` | Eliminar un evento desde el panel, con copia de respaldo en `eventos_eliminados`. Ejecútalo después de `010` |
 | `supabase/012_activo_inactivo.sql` | Evento inactivo: sin inscripciones nuevas, pero los inscritos pueden entrar y terminar. Ejecútalo después de `011` |
 | `supabase/013_portada_evento.sql` | Imagen de portada por evento. Ejecútalo después de `012` |
+| `supabase/014_descripcion_evento.sql` | Descripción breve por evento. Ejecútalo después de `013` |
 | `supabase/003_gamificacion.sql` | Puntos, medalla virtual, premios, canjes, check-in y publicidad. Ejecútalo después de `schema.sql` |
 | `gam.js`, `gam.css` | Pantallas del pasaporte, la medalla, el catálogo, las historias y el panel de premios |
 
