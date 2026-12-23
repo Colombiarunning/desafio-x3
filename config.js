@@ -5,5 +5,5 @@ window.X3_CONFIG = {
   supabaseUrl: "https://opdjrvtitwdgdvndabaw.supabase.co",
   supabaseAnonKey: "sb_publishable_hA3-cce9PN3DgZjeF1YTQA_kWuwoHBx",
   // ID de medición de Google Analytics (G-...). Vacío = sin estadísticas ni aviso de cookies. No es secreto.
-  medicionId: ""
+  medicionId: "G-S710QJGD57"
 };
