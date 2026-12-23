@@ -54,7 +54,7 @@ function hav(a,b){const R=6371000,r=Math.PI/180,dLa=(b[0]-a[0])*r,dLo=(b[1]-a[1]
 function dist(t){let d=0;for(let i=1;i<t.length;i++)d+=hav(t[i-1],t[i]);return d}
 function routeSvg(t){if(!Array.isArray(t)||t.length<2)return'';const la=t.map(p=>p[0]),lo=t.map(p=>p[1]),a=Math.min(...la),b=Math.max(...la),c=Math.min(...lo),d=Math.max(...lo),w=Math.max(d-c,1e-6),h=Math.max(b-a,1e-6),k=Math.min(104/w,72/h);
   const pts=t.map(p=>((p[1]-c)*k+8).toFixed(1)+','+((b-p[0])*k+8).toFixed(1)).join(' ');
-  return`<svg class="route" viewBox="0 0 120 88" role="img" aria-label="Ruta registrada"><polyline points="${pts}" fill="none" stroke="#d7301f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
+  return`<svg class="route" viewBox="0 0 120 88" role="img" aria-label="Ruta registrada"><polyline points="${pts}" fill="none" stroke="#16309a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
 
 /* ---------- Datos ---------- */
 async function load(){
@@ -99,7 +99,7 @@ async function drawMap(){
   setTimeout(()=>map.invalidateSize(),50);
   layer.clearLayers();const pts=[];
   L.forEach(x=>{const old=Date.now()-Date.parse(x.updated_at)>120000,ll=[x.lat,x.lng];pts.push(ll);
-    L_.circleMarker(ll,{radius:9,weight:3,color:'#fff',fillColor:old?'#888':'#d7301f',fillOpacity:1}).addTo(layer)
+    L_.circleMarker(ll,{radius:9,weight:3,color:'#fff',fillColor:old?'#888':'#16309a',fillOpacity:1}).addTo(layer)
       .bindTooltip(nm(x.participant_id)+' · '+((x.dist_m||0)/1000).toFixed(2)+' km',{permanent:true,direction:'top',offset:[0,-8]})});
   if(pts.length&&!fitted){map.fitBounds(pts,{padding:[40,40],maxZoom:15});fitted=true}
 }
@@ -131,7 +131,7 @@ function render(){
   $('sub').textContent=e?(e.tagline||'Elige la etapa habilitada, inicia el cronómetro y detenlo al terminar.'):S.tab==='admin'?'Eventos, etapas, inscritos y resultados.':'Retos y carreras, presenciales y virtuales. Elige tu evento.';
   $('brand').hidden=!e&&S.tab!=='admin';
   document.title=e?e.name+' · '+BRAND:BRAND;
-  const col=e?.color||'#d7301f';document.documentElement.style.setProperty('--red',col);
+  const col=e?.color||'#16309a';document.documentElement.style.setProperty('--ev-col',col);
   const nv=document.querySelector('nav');nv.dataset.n=[...nv.querySelectorAll('button')].filter(b=>!b.hidden).length;
   $('pagehead').hidden=S.tab==='home';$('view').className=S.tab==='me'||S.tab==='pass'?'narrow':'';headExtras(e);acctRender();
   const v=$('view');
@@ -195,7 +195,7 @@ function homeView(){
 
 function quickView(E){const p=precio(E),C=S.code[E.id];
   const f=(id,l,attrs)=>`<label class="f" for="${id}">${l}</label><input id="${id}" ${attrs}>`;
-  return`<div class="card auth" id="auth"><h2 class="big" style="font-size:34px">Inscríbete en ${esc(E.name)}</h2>
+  return`<div class="card auth" id="auth"><h2 class="big" style="font-size:26px">Inscríbete en ${esc(E.name)}</h2>
     <p class="desc">Llena tus datos y paga. Con tu cédula quedas con cuenta en ${BRAND}; la contraseña la creas después de pagar.</p>
     <form id="rapido">${f('rq-name','Nombre y apellido','required autocomplete="name" maxlength="80"')}
     ${f('rq-mail','Correo','type="email" required autocomplete="email" maxlength="120"')}
@@ -208,23 +208,23 @@ function quickView(E){const p=precio(E),C=S.code[E.id];
     <div class="row"><button class="b go" type="submit">${p?'Continuar al pago · '+cop(p):'Inscribirme'}</button></div>
     <p class="note">¿Ya te inscribiste? Escribe la misma cédula y el mismo correo y vuelves a tu inscripción. ¿Tienes cuenta con contraseña? <button type="button" class="b" data-act="quickauth" style="min-height:36px;padding:2px 12px">Iniciar sesión</button></p></form></div>`}
 function inscritosCard(E){const L=S.parts.filter(p=>joined(p.id,E.id)).map(p=>p.name).sort((a,b)=>a.localeCompare(b,'es'));
-  return`<section class="card" id="inscritos"><h2 class="big" style="font-size:30px">Inscritos <span class="note" style="font:600 18px Barlow,sans-serif">(${L.length})</span></h2>
+  return`<section class="card" id="inscritos"><h2 class="big" style="font-size:23px">Inscritos <span class="note" style="font:600 18px Archivo,system-ui,sans-serif">(${L.length})</span></h2>
     ${L.length?`<ul class="names">${L.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:'<p class="desc">Sé el primero en inscribirte.</p>'}</section>`}
 const PW=(id,lbl,ac)=>`<label class="f" for="${id}">${lbl}</label><div class="pw"><input id="${id}" type="password" required minlength="6" maxlength="72" autocomplete="${ac}"><button type="button" class="b" data-pw="${id}" aria-label="Mostrar contraseña">Ver</button></div>`;
 function authView(E){
   const m=S.regMode;
   const tabs=`<div class="tabs2" role="group"><button data-reg="new" aria-pressed="${m==='new'}">Crear cuenta</button><button data-reg="old" aria-pressed="${m!=='new'}">Iniciar sesión</button></div>`;
-  if(m==='old')return`<div class="card auth" id="auth"><h2 class="big" style="font-size:34px">Iniciar sesión</h2>${tabs}<p class="desc">Entra con tu cédula y tu contraseña, desde cualquier celular o computador.</p>
+  if(m==='old')return`<div class="card auth" id="auth"><h2 class="big" style="font-size:26px">Iniciar sesión</h2>${tabs}<p class="desc">Entra con tu cédula y tu contraseña, desde cualquier celular o computador.</p>
       <form id="login-p"><label class="f" for="lg-ced">Usuario (tu número de cédula)</label><input id="lg-ced" required inputmode="numeric" autocomplete="username" maxlength="20">
       ${PW('lg-pass','Contraseña','current-password')}
       <div class="row"><button class="b go" type="submit">Entrar</button></div></form>
       <p class="note">¿Te inscribiste antes de que hubiera contraseñas? <button class="b" data-reg="rec" style="min-height:36px;padding:2px 12px">Entra con cédula y correo</button><br>¿Olvidaste tu contraseña? Escríbele al organizador para que la restablezca.</p></div>`;
-  if(m==='rec')return`<div class="card auth" id="auth"><h2 class="big" style="font-size:34px">Entrar y crear contraseña</h2>${tabs}<p class="desc">Solo para cuentas sin contraseña. Entra con los datos con que te inscribiste y luego crea tu contraseña.</p>
+  if(m==='rec')return`<div class="card auth" id="auth"><h2 class="big" style="font-size:26px">Entrar y crear contraseña</h2>${tabs}<p class="desc">Solo para cuentas sin contraseña. Entra con los datos con que te inscribiste y luego crea tu contraseña.</p>
       <form id="rec"><label class="f" for="rec-ced">Cédula</label><input id="rec-ced" required inputmode="numeric" autocomplete="off">
       <label class="f" for="rec-mail">Correo</label><input id="rec-mail" type="email" required autocomplete="email">
       <div class="row"><button class="b go" type="submit">Entrar</button></div></form></div>`;
   const st=E?.stages||[];
-  return`<div class="card auth" id="auth"><h2 class="big" style="font-size:34px">Crea tu cuenta</h2>${tabs}<p class="desc">${E?(st.length===1?esc(evMeta(E))+'.':st.length+' etapas: '+st.map(x=>esc(x.name)).join(', ')+'.')+' Hazlo solo, a tu ritmo. ':''}Con esta cuenta entras a todos los eventos de ${BRAND}, desde cualquier celular o computador.</p>
+  return`<div class="card auth" id="auth"><h2 class="big" style="font-size:26px">Crea tu cuenta</h2>${tabs}<p class="desc">${E?(st.length===1?esc(evMeta(E))+'.':st.length+' etapas: '+st.map(x=>esc(x.name)).join(', ')+'.')+' Hazlo solo, a tu ritmo. ':''}Con esta cuenta entras a todos los eventos de ${BRAND}, desde cualquier celular o computador.</p>
     <form id="reg"><label class="f" for="reg-name">Nombre y apellido</label><input id="reg-name" required autocomplete="name" maxlength="80">
     <label class="f" for="reg-mail">Correo</label><input id="reg-mail" type="email" required autocomplete="email" maxlength="120">
     <label class="f" for="reg-ced">Cédula (será tu usuario)</label><input id="reg-ced" required inputmode="numeric" autocomplete="username" maxlength="20">
@@ -238,7 +238,7 @@ function pwCard(){if(!S.me||S.hasPass!==false&&!S.showPw)return'';
   return`<div class="card" style="border:2px solid var(--yel)"><h3>${S.hasPass===false?'Crea tu contraseña':'Cambiar contraseña'}</h3><p class="desc">${S.hasPass===false?'Así podrás entrar con tu cédula y contraseña desde cualquier celular o computador.':''}</p>
     <form id="setpw">${PW('sp-pass','Nueva contraseña (mínimo 6 caracteres)','new-password')}${PW('sp-pass2','Repite la contraseña','new-password')}<div class="row"><button class="b go" type="submit">Guardar contraseña</button>${S.hasPass===false?'':'<button type="button" class="b" data-act="pwclose">Cancelar</button>'}</div></form></div>`}
 
-function sobreCard(E){const d=(E.descripcion||'').trim();return d?`<section class="card" id="sobre"><h2 class="big" style="font-size:30px">Sobre el evento</h2><p class="sobre">${esc(d)}</p></section>`:''}
+function sobreCard(E){const d=(E.descripcion||'').trim();return d?`<section class="card" id="sobre"><h2 class="big" style="font-size:23px">Sobre el evento</h2><p class="sobre">${esc(d)}</p></section>`:''}
 function meView(){
   if(!stages().length)return'<div class="card"><h3>El desafío aún no tiene etapas</h3><p class="desc">El organizador todavía lo está preparando.</p></div>';
   const E=cur();
@@ -258,14 +258,14 @@ function payBox(E){const pend=inscrito(S.me.id,E.id),P=S.pay[E.id]||{},w=P.waiti
   <div class="row"><button class="b go" data-act="pagar" ${w?'disabled':''}>${fin<=0?'Inscribirme gratis con el código':(pend?'Pagar ':'Inscribirme y pagar ')+cop(fin)}</button>${pend&&!w?'<button class="b" data-act="paycheck">Ya pagué, revisar</button>':''}</div>
   <p class="note">El pago se hace aquí mismo con Wompi (Bancolombia): tarjeta, PSE, Nequi y más.${S.paySandbox?' <b>Modo de pruebas: no se cobra dinero real.</b>':''}</p>
   <p class="note">¿La ventana de pago no abre o muestra un error? <button class="b" data-act="payout" style="min-height:36px;padding:2px 12px" ${w?'disabled':''}>Pagar en la página de Wompi</button></p>`}
-function joinView(E){return`<div class="card joincard"><div><h2 class="big" style="font-size:34px">Únete a ${esc(E.name)}</h2><p class="desc">${esc(evMeta(E))}${E.modalidad==='virtual'?'. Es virtual: corres donde quieras y la página toma tu tiempo y tu ruta.':'.'}</p>
+function joinView(E){return`<div class="card joincard"><div><h2 class="big" style="font-size:26px">Únete a ${esc(E.name)}</h2><p class="desc">${esc(evMeta(E))}${E.modalidad==='virtual'?'. Es virtual: corres donde quieras y la página toma tu tiempo y tu ruta.':'.'}</p>
     ${precio(E)?payBox(E):`<p class="note">Ya tienes tu cuenta de ${BRAND} como <b>${esc(S.me.name)}</b>, así que solo falta un toque.</p><div class="row"><button class="b go" data-act="join">Inscribirme en ${esc(E.name)}</button></div>`}</div></div>
     <p class="note" style="text-align:center">¿No eres ${esc(S.me.name)}? <button class="b" data-act="logout" style="min-height:40px;padding:4px 14px">Cerrar sesión</button></p>`}
 function envioCard(E){
   if(!E.pide_envio||!evDone(E))return'';const v=S.envios[E.id],ed=S.envEdit[E.id]||!v,qué=esc(E.envio_texto||'tu premio');
   if(!ed)return`<div class="card envio" id="envio-card"><h3>📦 Envío de ${qué}</h3><p class="desc">Lo enviaremos a <b>${esc(v.nombre)}</b>, ${esc(v.direccion)}${v.barrio?', '+esc(v.barrio):''}, <b>${esc(v.ciudad)}</b>${v.departamento?' ('+esc(v.departamento)+')':''}. Tel. ${esc(v.telefono)}.${v.notas?' Nota: '+esc(v.notas):''}</p>
     <div class="row">${v.estado==='pendiente'?'<span class="pill warn">Por enviar</span><button class="b" data-act="envedit">Cambiar dirección</button>':v.estado==='enviado'?`<span class="pill ok">Enviado</span>${v.guia?'<span class="note">Guía: <b>'+esc(v.guia)+'</b></span>':''}`:'<span class="pill ok">Entregado</span>'}</div></div>`;
-  return`<div class="card envio" id="envio-card" style="border:2px solid var(--red)"><h3>🎉 ¡Completaste ${esc(E.name)}! ¿A dónde te enviamos ${qué}?</h3><p class="desc"><b>Paso obligatorio para recibir ${qué}.</b> Sin estos datos no podemos hacer el envío.</p>
+  return`<div class="card envio" id="envio-card" style="border:2px solid var(--ev-col)"><h3>🎉 ¡Completaste ${esc(E.name)}! ¿A dónde te enviamos ${qué}?</h3><p class="desc"><b>Paso obligatorio para recibir ${qué}.</b> Sin estos datos no podemos hacer el envío.</p>
     <form id="envio" data-ev="${esc(E.id)}"><label class="f" for="en-nom">Nombre de quien recibe</label><input id="en-nom" required maxlength="80" autocomplete="name" value="${esc(v?.nombre||S.me.name)}">
     <label class="f" for="en-dir">Dirección</label><input id="en-dir" required minlength="5" maxlength="160" autocomplete="street-address" placeholder="Ej.: Calle 123 # 45-67, apto 801" value="${esc(v?.direccion||'')}">
     <label class="f" for="en-bar">Barrio</label><input id="en-bar" maxlength="80" value="${esc(v?.barrio||'')}">
@@ -301,16 +301,16 @@ function rankView(){
     L.map((x,i)=>`<tr class="${i===0&&x.n?'first':''}"><td class="pos">${i+1}</td><td>${esc(x.p.name)}</td>${st.map(s=>{const y=S.runs.find(r=>r.participant_id===x.p.id&&r.stage===s.id);const lv=S.live[x.p.id];return`<td>${y&&y.ended_at?fmt(ms(y)):y?'<span class="pill warn">en curso'+(lv&&lv.stage===s.id&&lv.dist_m?' · '+km(lv.dist_m):'')+'</span>':'—'}</td>`}).join('')}<td><b>${x.n?fmt(x.t):'—'}</b></td></tr>`).join('')+'</tbody></table>';}
   else{const L=S.runs.filter(r=>r.stage===k&&r.ended_at).sort((a,b)=>ms(a)-ms(b));const nm=id=>S.parts.find(p=>p.id===id)?.name||'';
     body=L.length?`<table><thead><tr><th>#</th><th>Participante</th><th>Tiempo</th></tr></thead><tbody>${L.map((y,i)=>`<tr class="${i?'':'first'}"><td class="pos">${i+1}</td><td>${esc(nm(y.participant_id))}</td><td><b>${fmt(ms(y))}</b></td></tr>`).join('')}</tbody></table>`:'<p class="note">Nadie ha completado esta etapa todavía.</p>';}
-  return`<div class="card"><h2 class="big" style="font-size:34px;margin-bottom:8px">Clasificación</h2>${tabs}${body}</div>`;
+  return`<div class="card"><h2 class="big" style="font-size:26px;margin-bottom:8px">Clasificación</h2>${tabs}${body}</div>`;
 }
 
 function envAdmin(E){if(!E.pide_envio)return'';const P=S.ad?.participants||[],L=S.adEnv.filter(x=>x.event_id===E.id),done=P.filter(p=>{const sv=S.ev;S.ev=E.id;const ok=stages().every(s=>(S.ad?.runs||[]).some(r=>r.participant_id===p.id&&r.stage===s.id&&r.ended_at));S.ev=sv;return ok&&stages().length}).length;
-  return`<div class="card"><h2 class="big" style="font-size:32px">Envíos · ${esc(E.name)}</h2><p class="note">${L.length} direcciones de ${done} que terminaron · ${L.filter(x=>x.estado!=='pendiente').length} enviados.</p>
+  return`<div class="card"><h2 class="big" style="font-size:24px">Envíos · ${esc(E.name)}</h2><p class="note">${L.length} direcciones de ${done} que terminaron · ${L.filter(x=>x.estado!=='pendiente').length} enviados.</p>
   ${L.map(x=>{const p=P.find(y=>y.id===x.participant_id)||{};return`<div style="border-top:1px solid var(--line);padding:10px 0"><b>${esc(x.nombre)}</b> <span class="note">(${esc(p.name||'')} · CC ${esc(p.ced||'')})</span><br>${esc(x.direccion)}${x.barrio?', '+esc(x.barrio):''}, <b>${esc(x.ciudad)}</b>${x.departamento?' ('+esc(x.departamento)+')':''} · Cel ${esc(x.telefono)}${x.notas?'<br><span class="note">'+esc(x.notas)+'</span>':''}
     <div class="row"><span class="pill ${x.estado==='pendiente'?'warn':'ok'}">${x.estado==='pendiente'?'Por enviar':x.estado==='enviado'?'Enviado':'Entregado'}</span><input id="guia-${esc(x.participant_id)}" value="${esc(x.guia||'')}" placeholder="Número de guía" maxlength="60" style="width:12em"><button class="b" data-act="envsend" data-u="${esc(x.participant_id)}" data-v="enviado">Marcar enviado</button>${x.estado!=='pendiente'?`<button class="b" data-act="envsend" data-u="${esc(x.participant_id)}" data-v="${x.estado==='enviado'?'entregado':'pendiente'}">${x.estado==='enviado'?'Marcar entregado':'Volver a por enviar'}</button>`:''}</div></div>`}).join('')||'<p class="note">Aún nadie ha dejado su dirección.</p>'}
   <div class="row"><button class="b" data-act="envcsv">Descargar envíos (CSV)</button></div></div>`}
 function descAdmin(E){const L=S.adDesc.filter(d=>!d.event_id||d.event_id===E.id);
-  return`<div class="card"><h2 class="big" style="font-size:32px">Códigos de descuento</h2><p class="note">Se aplican al pagar la inscripción. Un código "para todos" sirve en cualquier evento con precio. Cuenta un uso cuando el pago se aprueba.</p>
+  return`<div class="card"><h2 class="big" style="font-size:24px">Códigos de descuento</h2><p class="note">Se aplican al pagar la inscripción. Un código "para todos" sirve en cualquier evento con precio. Cuenta un uso cuando el pago se aprueba.</p>
   ${L.map(d=>`<div class="row" style="border-top:1px solid var(--line);padding-top:8px"><b class="g-code">${esc(d.codigo)}</b><span>${d.tipo==='pct'?d.valor+' %':cop(d.valor)}</span><span class="note">${d.event_id?'solo este evento':'todos los eventos'} · ${d.usos}${d.usos_max?' de '+d.usos_max:''} usos${d.vence?' · vence '+esc(fdate(d.vence)):''}</span>${d.activo?'<span class="pill ok">Activo</span>':'<span class="pill">Pausado</span>'}<button class="b" data-act="desctoggle" data-c="${esc(d.codigo)}" data-v="${d.activo?0:1}">${d.activo?'Pausar':'Activar'}</button>${d.usos?'':`<button class="b" data-act="descdel" data-c="${esc(d.codigo)}">Borrar</button>`}</div>`).join('')||'<p class="note">No hay códigos todavía.</p>'}
   <form id="newdesc" class="desc-form"><label>Código<input id="nd-cod" required maxlength="30" placeholder="NAVIDAD20" style="text-transform:uppercase"></label>
   <label>Tipo<select id="nd-tipo"><option value="pct">Porcentaje (%)</option><option value="monto">Pesos ($)</option></select></label>
@@ -328,10 +328,10 @@ function evRow(e){const id=esc(e.id),n=esc(e.name),del=S.delEv===e.id;
   return`<li><div class="evrow"><button class="evname" data-adev="${id}" aria-pressed="${e.id===S.adEv}">${n}<span>${e.id===S.adEv?'Configurando':'Configurar'}</span></button>
     <div class="tabs2 estado" role="group" aria-label="Estado de ${n}"><button data-act="estado" data-ev="${id}" data-v="1" aria-pressed="${!!e.visible}">Activo</button><button data-act="estado" data-ev="${id}" data-v="0" aria-pressed="${!e.visible}">Inactivo</button><button class="del" data-act="delask" data-ev="${id}" aria-expanded="${del}" aria-label="Eliminar ${n}">Eliminar</button></div></div>${del?delForm(e):''}</li>`}
 function adminView(){
-  if(!S.admin)return`<div class="card"><h2 class="big" style="font-size:32px">Organizador</h2><form id="login"><label class="f" for="ad-mail">Correo</label><input id="ad-mail" type="email" required autocomplete="username"><label class="f" for="ad-pass">Contraseña</label><input id="ad-pass" type="password" required autocomplete="current-password"><div class="row"><button class="b go" type="submit">Entrar</button></div></form></div>`;
+  if(!S.admin)return`<div class="card"><h2 class="big" style="font-size:24px">Organizador</h2><form id="login"><label class="f" for="ad-mail">Correo</label><input id="ad-mail" type="email" required autocomplete="username"><label class="f" for="ad-pass">Contraseña</label><input id="ad-pass" type="password" required autocomplete="current-password"><div class="row"><button class="b go" type="submit">Entrar</button></div></form></div>`;
   if(!evById(S.adEv))S.adEv=S.ev&&evById(S.ev)?S.ev:evs()[0]?.id||null;
   const E=evById(S.adEv);
-  const evTabs=`<div class="card"><h2 class="big" style="font-size:32px">Eventos</h2><ul class="evlist">${evs().map(evRow).join('')}</ul>
+  const evTabs=`<div class="card"><h2 class="big" style="font-size:24px">Eventos</h2><ul class="evlist">${evs().map(evRow).join('')}</ul>
     <p class="note"><b>Activo:</b> sale en la página y recibe inscripciones. <b>Inactivo:</b> no sale ni recibe inscripciones o pagos nuevos, pero los ya inscritos pueden entrar y terminar.</p>
     <form id="newev" class="row"><label class="sr" for="newev-n">Nombre del nuevo evento</label><input id="newev-n" placeholder="Nombre del nuevo evento" maxlength="80" style="flex:1 1 14em" required><button class="b" type="submit">Crear evento</button></form>
     ${E?`<p class="note">Enlace para compartir: <a href="${esc(location.origin+location.pathname+'#'+E.id)}" target="_blank" rel="noopener">${esc(location.host+'/#'+E.id)}</a></p>`:''}</div>`;
@@ -340,7 +340,7 @@ function adminView(){
   const sv=S.ev;S.ev=E.id;const st=stages();
   const P=(S.ad?.participants||[]).filter(p=>inscrito(p.id,E.id)||joined(p.id,E.id)),R=S.ad?.runs||[];
   const L=P.map(p=>({p,...totals(p.id,R)})).sort((a,b)=>b.n-a.n||a.t-b.t);S.ev=sv;
-  return evTabs+`<div class="card"><h2 class="big" style="font-size:32px">Configurar ${esc(E.name)}</h2>
+  return evTabs+`<div class="card"><h2 class="big" style="font-size:24px">Configurar ${esc(E.name)}</h2>
   <div class="evedit">${medalImg(E)}<div>
   <label class="f" for="cfg-name">Nombre del evento</label><input id="cfg-name" value="${esc(E.name)}" maxlength="80">
   <label class="f" for="cfg-tag">Frase corta</label><input id="cfg-tag" value="${esc(E.tagline||'')}" maxlength="140" placeholder="Ej.: Carrera navideña virtual">
@@ -358,7 +358,7 @@ function adminView(){
     <div class="row"><label class="chk">Distancia <input type="number" id="st-k-${i}" data-i="${i}" data-k="km" value="${esc(s.km??'')}" min="0" step="0.1" inputmode="decimal" style="width:6em"> km</label><label class="chk"><input type="checkbox" id="st-o-${i}" data-i="${i}" data-k="open" ${s.open?'checked':''}>Habilitada ya</label><label class="chk">Abre el <input type="date" id="st-f-${i}" data-i="${i}" data-k="date" value="${esc(s.date||'')}" style="width:auto"></label><button class="b" data-act="rm" data-i="${i}" aria-label="Quitar etapa ${i+1}">Quitar</button></div></div>`).join('')}
   <div class="row"><button class="b" data-act="add">Añadir etapa</button><button class="b go" data-act="save">Guardar</button></div>
   <p class="note">Cambiar el nombre de una etapa conserva los tiempos ya registrados.</p></div>
-  <div class="card"><h2 class="big" style="font-size:32px;margin-bottom:8px">Inscritos y resultados · ${esc(E.name)}</h2><p class="note">${P.length} inscritos${precio(E)?' · '+P.filter(p=>joined(p.id,E.id)).length+' con pago aprobado':''}.</p>${L.map(x=>{const done=st.map(s=>[s,R.find(r=>r.participant_id===x.p.id&&r.stage===s.id)]).filter(([,y])=>y&&y.ended_at);
+  <div class="card"><h2 class="big" style="font-size:24px;margin-bottom:8px">Inscritos y resultados · ${esc(E.name)}</h2><p class="note">${P.length} inscritos${precio(E)?' · '+P.filter(p=>joined(p.id,E.id)).length+' con pago aprobado':''}.</p>${L.map(x=>{const done=st.map(s=>[s,R.find(r=>r.participant_id===x.p.id&&r.stage===s.id)]).filter(([,y])=>y&&y.ended_at);
     return`<div style="border-top:1px solid var(--line);padding:10px 0"><b>${esc(x.p.name)}</b> <span class="note">${esc(x.p.email||'')} · CC ${esc(x.p.ced||'')}${x.p.cel?' · Cel '+esc(x.p.cel):''}${x.p.has_pass===false?' · <span class="pill warn">Sin contraseña</span>':x.p.has_pass?` · <button class="b" data-act="resetpw" data-u="${esc(x.p.id)}" style="min-height:32px;padding:0 10px;font-size:13px">Restablecer contraseña</button>`:''} · ${x.n}/${st.length} · ${fmt(x.t)}</span>${precio(E)?(joined(x.p.id,E.id)?` <span class="pill ok">Pagó</span> <button class="b" data-act="paymark" data-u="${esc(x.p.id)}" data-v="0" style="min-height:32px;padding:0 10px;font-size:13px">Quitar pago</button>`:` <span class="pill warn">Pago pendiente</span> <button class="b" data-act="paymark" data-u="${esc(x.p.id)}" data-v="1" style="min-height:32px;padding:0 10px;font-size:13px">Marcar pagado</button>`):''}${done.map(([s,y])=>`<div class="row"><span style="min-width:9em">${esc(s.name)}: <b>${fmt(ms(y))}</b>${y.dist_m?' · '+km(y.dist_m):''}</span>${y.photo&&S.urls[y.photo]?`<a href="${esc(S.urls[y.photo])}" target="_blank" rel="noopener"><img class="mini" src="${esc(S.urls[y.photo])}" alt="Foto"></a>`:'<span class="pill">Sin foto</span>'}${routeSvg(y.track)}<button class="b" data-act="ok" data-u="${esc(x.p.id)}" data-s="${esc(s.id)}" data-v="${y.ok?0:1}">${y.ok?'Quitar validación':'Validar'}</button></div>`).join('')}</div>`}).join('')}
   <div class="row"><button class="b" data-act="csv">Descargar resultados (CSV)</button><button class="b" data-act="adlogout">Cerrar sesión</button></div></div>`+envAdmin(E)+descAdmin(E);
 }
@@ -596,7 +596,7 @@ document.addEventListener('submit',async e=>{
     else if(f.id==='delev'){const E=evById(S.delEv);if(!E)return;await rpc('admin_eliminar_evento',{p_event:E.id,p_nombre:$('del-name').value});
       S.delEv=null;if(S.adEv===E.id){S.adEv=null;S.editStages=null}document.activeElement?.blur();await load();window.scrollTo({top:0,behavior:'smooth'});toast('Evento eliminado: '+E.name)}
     else if(f.id==='newev'){const name=$('newev-n').value.trim();if(name.length<2)return;let id=slug(name),i=2;while(evById(id))id=slug(name)+'-'+i++;
-      const {error}=await sb.from('events').insert({id,name,color:'#d7301f',orden:evs().length+1,visible:false,stages:[{id:id.slice(0,20)+'-'+Date.now().toString(36),name,desc:'',km:5,open:false,date:''}]});if(error)throw error;
+      const {error}=await sb.from('events').insert({id,name,color:'#16309a',orden:evs().length+1,visible:false,stages:[{id:id.slice(0,20)+'-'+Date.now().toString(36),name,desc:'',km:5,open:false,date:''}]});if(error)throw error;
       await load();S.adEv=id;S.editStages=null;render();toast('Evento creado. Queda inactivo hasta que toques "Activo".')}
     else if(f.id==='login'){const {error}=await sb.auth.signInWithPassword({email:$('ad-mail').value.trim(),password:$('ad-pass').value});if(error){toast('Correo o contraseña incorrectos.');return}
       await checkAdmin();if(!S.admin)toast('Esta cuenta no es de organizador.');document.activeElement?.blur();render()}

@@ -10,7 +10,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const cop=n=>'$'+Math.round(n||0).toLocaleString('es-CO');
 const pts=n=>(n||0).toLocaleString('es-CO')+' pts';
 const fday=d=>{try{return new Date(d).toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Bogota'})}catch{return''}};
-const COL=['#FCD116','#003893','#CE1126'];           // amarillo, azul y rojo de Colombia
+const COL=['#FFC800','#3D6BFF','#F0182F'];           // amarillo, azul y rojo de Colombia
 const G={pas:null,premios:[],anuncios:[],ad:null,filtro:'todos',draft:{},seen:new Set(),confirm:null,story:null};
 window.X3G=G;
 
@@ -32,19 +32,19 @@ function medalSvg(states,gold,{size=260,anim=true,label=true}={}){
     return`M${p(r2,a0)} A${r2} ${r2} 0 ${large} 1 ${p(r2,a1)} L${p(r1,a1)} A${r1} ${r1} 0 ${large} 0 ${p(r1,a0)}Z`};
   const mid=i=>(-90+(i+.5)*360/n)*Math.PI/180;
   const segs=states.map((st,i)=>{const c=gold?'url(#g-gold)':COL[i%3],m=mid(i),tx=(cx+74.5*Math.cos(m)).toFixed(1),ty=(cy+74.5*Math.sin(m)).toFixed(1);
-    const fill=st==='on'?c:st==='wait'?COL[i%3]:'#3a3530',stroke=st==='wait'?COL[i%3]:'none';
+    const fill=st==='on'?c:st==='wait'?COL[i%3]:'#2a3a78',stroke=st==='wait'?COL[i%3]:'none';
     return`<path d="${arc(i)}" fill="${fill}" stroke="${stroke}" stroke-width="${st==='wait'?3:0}" ${st==='wait'?'stroke-dasharray="6 5" fill-opacity=".3"':''} class="${st==='wait'&&anim?'g-pulse':''} ${st==='on'&&anim?'g-pop':''}" style="--d:${i*.15}s"/>`+
-      (label?`<text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central" font-family="'Barlow Condensed',Impact,Arial,sans-serif" font-weight="800" font-size="20" fill="${st==='on'?(gold||i%3===0?'#3b2a00':'#fff'):'#8a8178'}">${st==='off'?'🔒':i+1}</text>`:'')}).join('');
+      (label?`<text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central" font-family="Archivo,Arial,sans-serif" font-weight="900" font-size="20" fill="${st==='on'?(gold||i%3===0?'#3b2a00':'#fff'):'#aeb8dc'}">${st==='off'?'🔒':i+1}</text>`:'')}).join('');
   return`<svg class="g-medal ${gold?'gold':''}" viewBox="0 0 200 200" width="${size}" height="${size}" role="img" aria-label="Medalla virtual: ${states.filter(s=>s==='on').length} de ${n} piezas${gold?', edición dorada':''}">
-  <defs><radialGradient id="g-gold" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff6c8"/><stop offset=".35" stop-color="#f5c542"/><stop offset=".7" stop-color="#c98b0b"/><stop offset="1" stop-color="#8a5a00"/></radialGradient>
+  <defs><radialGradient id="g-gold" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fdf0c4"/><stop offset=".35" stop-color="#f7dc92"/><stop offset=".7" stop-color="#dda63a"/><stop offset="1" stop-color="#a9741c"/></radialGradient>
   <linearGradient id="g-shine" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
   <clipPath id="g-clip"><circle cx="100" cy="100" r="98"/></clipPath></defs>
-  <circle cx="100" cy="100" r="98" fill="${gold?'url(#g-gold)':'#24211e'}"/>
-  <circle cx="100" cy="100" r="95" fill="#1a1816"/>
+  <circle cx="100" cy="100" r="98" fill="${gold?'url(#g-gold)':'#121d45'}"/>
+  <circle cx="100" cy="100" r="95" fill="#0b1433"/>
   ${segs}
-  <circle cx="100" cy="100" r="${r1-4}" fill="${gold?'url(#g-gold)':'#24211e'}" stroke="${gold?'#fff3b0':'#3a3530'}" stroke-width="2"/>
-  ${label?`<text x="100" y="${gold?94:104}" text-anchor="middle" dominant-baseline="central" font-family="'Barlow Condensed',Impact,Arial,sans-serif" font-weight="800" font-size="${gold?46:54}" fill="${gold?'#3b2a00':'#fff'}">X3</text>
-  ${gold?`<text x="100" y="128" text-anchor="middle" font-family="'Barlow Condensed',Impact,Arial,sans-serif" font-weight="800" font-size="13" letter-spacing="1" fill="#3b2a00">FINISHER</text>`:''}`:''}
+  <circle cx="100" cy="100" r="${r1-4}" fill="${gold?'url(#g-gold)':'#121d45'}" stroke="${gold?'#fff3b0':'#2a3a78'}" stroke-width="2"/>
+  ${label?`<text x="100" y="${gold?94:104}" text-anchor="middle" dominant-baseline="central" font-family="Archivo,Arial,sans-serif" font-weight="900" font-size="${gold?46:54}" fill="${gold?'#3b2a00':'#fff'}">X3</text>
+  ${gold?`<text x="100" y="128" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-weight="900" font-size="13" letter-spacing="1" fill="#3b2a00">FINISHER</text>`:''}`:''}
   ${gold&&anim?`<g clip-path="url(#g-clip)"><rect class="g-shine" x="-120" y="-20" width="70" height="240" fill="url(#g-shine)" transform="rotate(20 100 100)"/></g>`:''}
   </svg>`}
 
@@ -70,7 +70,7 @@ G.widget=()=>{const {S}=X();if(!S.me||!G.pas?.temporada)return'';const b=G.pas.b
 
 /* ---------- Vista "Pasaporte" ---------- */
 G.view=()=>{const {S,stages,fmt,ms}=X();const t=G.pas?.temporada;
-  if(!S.me)return`<div class="card"><h2 class="big" style="font-size:34px">Pasaporte X3</h2><p class="desc">Inscríbete para ganar puntos, construir tu medalla virtual y canjear premios.</p><div class="row"><button class="b go" data-g="go-me">Inscribirme</button></div></div>${catalogo()}${G.ads('pasaporte')}`;
+  if(!S.me)return`<div class="card"><h2 class="big" style="font-size:26px">Pasaporte X3</h2><p class="desc">Inscríbete para ganar puntos, construir tu medalla virtual y canjear premios.</p><div class="row"><button class="b go" data-g="go-me">Inscribirme</button></div></div>${catalogo()}${G.ads('pasaporte')}`;
   if(!G.pas)return'<div class="card">Cargando tu pasaporte…</div>';
   if(!t)return'<div class="card">El organizador todavía no ha abierto la temporada de puntos.</div>';
   const b=G.pas.billetera||{saldo:0,ganados:0,usados:0},m=medalState(),med=G.pas.medalla||{},pe=pendientes(),P=t.pts||{};
@@ -91,7 +91,7 @@ G.view=()=>{const {S,stages,fmt,ms}=X();const t=G.pas?.temporada;
     <form id="g-code" class="row" style="flex-wrap:nowrap"><label class="sr" for="g-code-in">Código de check-in</label><input id="g-code-in" placeholder="Código de check-in" autocomplete="off" autocapitalize="characters" maxlength="16"><button class="b" type="submit">Usar</button></form>
   </section></div>
   ${catalogo()}
-  ${G.pas.canjes?.length?`<section class="card"><h2 class="big" style="font-size:30px">Mis canjes</h2>${G.pas.canjes.map(c=>`<div class="g-canje"><div><b>${esc(c.nombre)}</b><div class="note">${c.modalidad==='copago'?pts(c.puntos)+' + '+cop(c.cop):pts(c.puntos)} · ${fday(c.created_at)}</div></div><div style="text-align:end"><div class="g-code">${esc(c.codigo)}</div>${estado(c)}</div></div>`).join('')}<p class="note">Muestra el código al reclamar tu premio.</p></section>`:''}
+  ${G.pas.canjes?.length?`<section class="card"><h2 class="big" style="font-size:23px">Mis canjes</h2>${G.pas.canjes.map(c=>`<div class="g-canje"><div><b>${esc(c.nombre)}</b><div class="note">${c.modalidad==='copago'?pts(c.puntos)+' + '+cop(c.cop):pts(c.puntos)} · ${fday(c.created_at)}</div></div><div style="text-align:end"><div class="g-code">${esc(c.codigo)}</div>${estado(c)}</div></div>`).join('')}<p class="note">Muestra el código al reclamar tu premio.</p></section>`:''}
   <details class="card"><summary><b>Historial de puntos</b></summary>${(G.pas.movimientos||[]).map(x=>`<div class="g-mov"><span>${esc(movTxt(x))}</span><b class="${x.puntos<0?'neg':''}">${x.puntos>0?'+':''}${x.puntos}</b></div>`).join('')||'<p class="note">Aún no tienes movimientos.</p>'}</details>
   ${G.ads('pasaporte')}`};
 const estado=c=>c.estado==='pendiente_pago'?`<span class="pill warn">Pendiente de pago</span>${c.vence_pago_at?`<div class="note">Paga antes del ${fday(c.vence_pago_at)}</div>`:''}`:c.estado==='confirmado'?'<span class="pill ok">Listo para reclamar</span>':c.estado==='entregado'?'<span class="pill">Entregado</span>':'<span class="pill">Cancelado</span>';
@@ -102,12 +102,12 @@ function movTxt(x){const {stages}=X();const st=stages().find(s=>s.id===x.ref)?.n
 function catalogo(){const {S}=X();if(!G.premios.length)return'';const t=G.pas?.temporada,saldo=G.pas?.billetera?.saldo||0,vp=t?.valor_punto_cop||100,abierto=!!t?.canje_abierto;
   const L=G.premios.filter(p=>G.filtro==='todos'||(G.filtro==='alcanza'&&p.puntos&&p.puntos<=saldo)||(G.filtro==='copago'&&p.precio_cop));
   const chips=[['todos','Todos'],['alcanza','Me alcanza'],['copago','Con copago']].map(([k,n])=>`<button data-g="filtro" data-v="${k}" aria-pressed="${G.filtro===k}">${n}</button>`).join('');
-  return`<section class="card"><h2 class="big" style="font-size:30px">Recompensas</h2><p class="note">Hasta agotar existencias. ${t?`1 punto = ${cop(vp)} en copago.`:''}</p><div class="tabs2" role="group" aria-label="Filtrar premios">${chips}</div>
+  return`<section class="card"><h2 class="big" style="font-size:23px">Recompensas</h2><p class="note">Hasta agotar existencias. ${t?`1 punto = ${cop(vp)} en copago.`:''}</p><div class="tabs2" role="group" aria-label="Filtrar premios">${chips}</div>
   <div class="g-cat">${L.map(p=>{const pct=p.stock_inicial>0?Math.min(100,p.stock/p.stock_inicial*100):p.stock?100:0,ag=p.stock<=0,falta=p.puntos?Math.max(0,p.puntos-saldo):0;
     return`<article class="g-prize ${ag?'ag':''}">${p.imagen_url?`<img src="${esc(p.imagen_url)}" alt="" loading="lazy">`:`<div class="g-ph" aria-hidden="true">🎁</div>`}
     <div class="g-pbody"><h3>${esc(p.nombre)}</h3>${p.patrocinador?`<div class="note">Patrocina ${esc(p.patrocinador)}</div>`:''}${p.descripcion?`<p class="note">${esc(p.descripcion)}</p>`:''}
     <div class="g-price">${p.puntos?`<b>${pts(p.puntos)}</b>`:''}${p.puntos&&p.precio_cop?' <span class="note">o</span> ':''}${p.precio_cop?`<span>${cop(p.precio_cop)} <small class="note">con descuento por puntos</small></span>`:''}</div>
-    <div class="g-stock"><div class="bar"><i style="width:${pct.toFixed(0)}%;background:${pct<25?'var(--red)':'var(--ok)'}"></i></div><span class="note">${ag?'Agotado':'Quedan '+p.stock}</span></div>
+    <div class="g-stock"><div class="bar"><i style="width:${pct.toFixed(0)}%;background:${pct<25?'var(--ev-col)':'var(--ok)'}"></i></div><span class="note">${ag?'Agotado':'Quedan '+p.stock}</span></div>
     ${S.me?`<button class="b ${!ag&&abierto&&(!falta||p.precio_cop)?'go':''}" data-g="canje" data-id="${p.id}" ${ag||!abierto?'disabled':''}>${ag?'Agotado':!abierto?'Canje cerrado':falta&&!p.precio_cop?'Te faltan '+pts(falta):'Canjear'}</button>`:''}</div></article>`}).join('')||'<p class="note">No hay premios con este filtro.</p>'}</div></section>`}
 
 /* ---------- Modales (fuera de #view para que el refresco no los borre) ---------- */
@@ -118,7 +118,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('g-modal'))closeM
 
 function canjeModal(id){const p=G.premios.find(x=>x.id===id);if(!p)return;const t=G.pas.temporada,saldo=G.pas.billetera?.saldo||0,vp=t.valor_punto_cop;
   const maxP=p.precio_cop?Math.min(saldo,Math.floor(p.precio_cop/vp)):0,canFull=p.puntos&&saldo>=p.puntos,mode=canFull||!p.precio_cop?'puntos':'copago';
-  modal(`<h2 class="big" style="font-size:32px">${esc(p.nombre)}</h2><p class="note">Tu saldo: <b>${pts(saldo)}</b></p>
+  modal(`<h2 class="big" style="font-size:24px">${esc(p.nombre)}</h2><p class="note">Tu saldo: <b>${pts(saldo)}</b></p>
   <fieldset class="g-modes"><legend class="sr">Modalidad</legend>
   ${p.puntos?`<label class="g-mode"><input type="radio" name="g-mod" value="puntos" ${mode==='puntos'?'checked':''} ${canFull?'':'disabled'}><span><b>100% con puntos</b><br>${pts(p.puntos)}${canFull?'':' · te faltan '+pts(p.puntos-saldo)}</span></label>`:''}
   ${p.precio_cop?`<label class="g-mode"><input type="radio" name="g-mod" value="copago" ${mode==='copago'?'checked':''}><span><b>Puntos + dinero</b><br>Usa tus puntos como descuento sobre ${cop(p.precio_cop)}</span></label>`:''}</fieldset>
@@ -135,45 +135,46 @@ const loadImg=(src,cors)=>new Promise((ok,ko)=>{const i=new Image();if(cors)i.cr
 function fitText(c,txt,font,max,size){let s=size;do{c.font=font.replace('#',s)}while(c.measureText(txt).width>max&&(s-=4)>20);return s}
 async function drawStory(){const {S,stages,fmt,ms,kmOf}=X();const st=G.story,t=G.pas?.temporada||{},W=1080,H=1920;
   const cv=$('g-canvas'),c=cv.getContext('2d');
-  try{await Promise.all([document.fonts.load('800 100px "Barlow Condensed"'),document.fonts.load('600 40px Barlow')])}catch{}
+  try{await Promise.all([document.fonts.load('900 expanded 100px Archivo'),document.fonts.load('600 40px Archivo')])}catch{}
   // fondo
-  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#d7301f');g.addColorStop(1,'#5c0d05');c.fillStyle=g;c.fillRect(0,0,W,H);
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#16309a');g.addColorStop(1,'#0b1433');c.fillStyle=g;c.fillRect(0,0,W,H);
   if(st.photo){try{const im=await loadImg(st.photo),k=Math.max(W/im.width,H/im.height);c.drawImage(im,(W-im.width*k)/2,(H-im.height*k)/2,im.width*k,im.height*k)}catch{}}
-  else{c.save();c.globalAlpha=.08;c.fillStyle='#fff';c.font='800 900px "Barlow Condensed"';c.textAlign='center';c.fillText('X3',W/2,1000);c.restore()}
+  else{c.save();c.globalAlpha=.08;c.fillStyle='#fff';c.font='900 expanded 900px Archivo';c.textAlign='center';c.fillText('X3',W/2,1000);c.restore()}
   let sh=c.createLinearGradient(0,0,0,560);sh.addColorStop(0,'rgba(0,0,0,.65)');sh.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=sh;c.fillRect(0,0,W,560);
   sh=c.createLinearGradient(0,H*.42,0,H);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(.45,'rgba(0,0,0,.72)');sh.addColorStop(1,'rgba(0,0,0,.92)');c.fillStyle=sh;c.fillRect(0,H*.42,W,H*.58);
   // franja tricolor
-  [['#FCD116',0,.5],['#003893',.5,.75],['#CE1126',.75,1]].forEach(([col,a,b])=>{c.fillStyle=col;c.fillRect(W*a,0,W*(b-a),14)});
+  [['#FFC800',0,.5],['#3D6BFF',.5,.75],['#F0182F',.75,1]].forEach(([col,a,b])=>{c.fillStyle=col;c.fillRect(W*a,0,W*(b-a),14)});
   // marca (logo si existe)
   c.fillStyle='#fff';c.textBaseline='alphabetic';c.textAlign='left';let drewLogo=false;
   if(t.logo_url){try{const lg=await loadImg(t.logo_url,true),h=110,w=lg.width*h/lg.height;c.drawImage(lg,70,150,Math.min(w,520),h);drewLogo=true}catch{}}
-  if(!drewLogo){c.font='800 64px "Barlow Condensed"';c.fillText(t.marca||'COLOMBIA RUNNING',70,230)}
-  c.font='600 38px Barlow';c.globalAlpha=.9;c.fillText(X().S.cfg?.name||'Desafío X3',70,300);c.globalAlpha=1;
+  if(!drewLogo&&(!t.marca||/^colombia running$/i.test(t.marca.trim()))){try{const lg=await loadImg('marca/logo.svg');c.drawImage(lg,70,110,464,145);drewLogo=true}catch{}}
+  if(!drewLogo){c.font='900 expanded 46px Archivo';c.fillText(t.marca||'COLOMBIA RUNNING',70,230)}
+  c.font='600 38px Archivo';c.globalAlpha=.9;c.fillText(X().S.cfg?.name||'Desafío X3',70,300);c.globalAlpha=1;
   // patrocinador de historias
   const sp=G.anuncios.find(a=>a.ubicacion==='historia');
-  if(sp){c.textAlign='right';c.font='600 26px Barlow';c.globalAlpha=.85;c.fillText('CON EL APOYO DE',W-70,180);c.globalAlpha=1;let ok=false;
+  if(sp){c.textAlign='right';c.font='600 26px Archivo';c.globalAlpha=.85;c.fillText('CON EL APOYO DE',W-70,180);c.globalAlpha=1;let ok=false;
     if(sp.imagen_url){try{const im=await loadImg(sp.imagen_url,true),h=80,w=Math.min(300,im.width*h/im.height);c.drawImage(im,W-70-w,200,w,h);ok=true}catch{}}
-    if(!ok){c.font='800 44px "Barlow Condensed"';c.fillText(sp.anunciante,W-70,240)}}
+    if(!ok){c.font='800 semi-expanded 34px Archivo';c.fillText(sp.anunciante,W-70,240)}}
   // medalla
   const m=medalState(),all=st.sid==='all',states=all?m.st:m.st.map((s,i)=>stages()[i].id===st.sid&&S.mine[st.sid]?.ended_at?'on':s);
   const svg=medalSvg(states,all&&m.gold,{size:460,anim:false}).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ');
   try{const u=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'})),im=await loadImg(u);c.save();c.shadowColor='rgba(0,0,0,.6)';c.shadowBlur=40;c.drawImage(im,(W-460)/2,820,460,460);c.restore();URL.revokeObjectURL(u)}catch{}
   // textos
-  c.textAlign='center';c.fillStyle=all&&m.gold?'#ffd23f':'#fff';
-  const head=all?(m.gold?'FINISHER X3':`${m.on+m.wait} DE ${m.st.length} ETAPAS`):'¡ETAPA CUMPLIDA!';fitText(c,head,'800 #px "Barlow Condensed"',W-140,128);c.fillText(head,W/2,1410);
-  c.fillStyle='#fff';const nm=(S.me?.name||'').toUpperCase();fitText(c,nm,'800 #px "Barlow Condensed"',W-140,76);c.fillText(nm,W/2,1500);
+  c.textAlign='center';c.fillStyle=all&&m.gold?'#f7dc92':'#fff';
+  const head=all?(m.gold?'FINISHER X3':`${m.on+m.wait} DE ${m.st.length} ETAPAS`):'¡ETAPA CUMPLIDA!';fitText(c,head,'900 expanded #px Archivo',W-140,128);c.fillText(head,W/2,1410);
+  c.fillStyle='#fff';const nm=(S.me?.name||'').toUpperCase();fitText(c,nm,'900 expanded #px Archivo',W-140,76);c.fillText(nm,W/2,1500);
   let tiempo,metros,fecha;
   if(all){const R=Object.values(S.mine).filter(r=>r.ended_at);tiempo=R.reduce((a,r)=>a+ms(r),0);metros=R.reduce((a,r)=>a+(r.dist_m||0),0);fecha=G.pas?.medalla?.completada_at||R.map(r=>r.ended_at).sort().pop()}
   else{const r=S.mine[st.sid]||{};tiempo=ms(r);metros=r.dist_m||kmOf(stages().find(s=>s.id===st.sid))*1000;fecha=r.ended_at}
   const sub=all?stages().map(s=>s.name).join(' · '):(stages().find(s=>s.id===st.sid)?.name||'');
-  c.font='600 40px Barlow';c.globalAlpha=.9;fitText(c,sub,'600 #px Barlow',W-140,40);c.fillText(sub,W/2,1565);c.globalAlpha=1;
+  c.font='600 40px Archivo';c.globalAlpha=.9;fitText(c,sub,'600 #px Archivo',W-140,40);c.fillText(sub,W/2,1565);c.globalAlpha=1;
   const stats=[[fmt(tiempo),'TIEMPO'],[metros?(metros/1000).toFixed(1)+' km':'—','DISTANCIA'],[fecha?new Date(fecha).toLocaleDateString('es-CO',{day:'numeric',month:'short',timeZone:'America/Bogota'}).replace('.',''):'—','FECHA']];
-  stats.forEach(([v,l],i)=>{const x=W/2+(i-1)*320;c.font='800 70px "Barlow Condensed"';c.fillText(v,x,1665);c.font='600 26px Barlow';c.globalAlpha=.75;c.fillText(l,x,1705);c.globalAlpha=1});
-  c.font='800 40px "Barlow Condensed"';c.fillStyle='#ffd23f';c.fillText('#DESAFIOX3',W/2,1790);
+  stats.forEach(([v,l],i)=>{const x=W/2+(i-1)*320;c.font='800 semi-expanded 52px Archivo';c.fillText(v,x,1665);c.font='600 26px Archivo';c.globalAlpha=.75;c.fillText(l,x,1705);c.globalAlpha=1});
+  c.font='900 expanded 30px Archivo';c.fillStyle='#f7dc92';c.fillText('#DESAFIOX3',W/2,1790);
 }
 async function storyModal(sid){const {S}=X();if(!S.me)return;
   const photo=sid!=='all'&&S.preview[sid]||Object.values(S.preview).pop()||null;
-  modal(`<h2 class="big" style="font-size:30px">Tu historia</h2><canvas id="g-canvas" width="1080" height="1920" class="g-canvas" aria-label="Vista previa de la historia"></canvas>
+  modal(`<h2 class="big" style="font-size:23px">Tu historia</h2><canvas id="g-canvas" width="1080" height="1920" class="g-canvas" aria-label="Vista previa de la historia"></canvas>
   <div class="row" style="justify-content:center"><label class="b"><input class="sr" type="file" accept="image/*" id="g-photo">${photo?'Cambiar foto':'Poner mi foto'}</label>${photo?'<button class="b" data-g="nophoto">Sin foto</button>':''}</div>
   <div class="row" style="justify-content:center"><button class="b go" data-g="share">Compartir</button><button class="b" data-g="download">Descargar</button><button class="b" data-g="close">Cerrar</button></div>
   <p class="note" style="text-align:center">En el celular, "Compartir" abre Instagram o WhatsApp: elige <b>Historia</b>.</p>`,'g-story');
@@ -187,7 +188,7 @@ G.adminView=()=>{const {S,stages,fmt}=X();const A=G.ad;if(!A)return'<div class="
   const bil=id=>A.billeteras.find(b=>b.participant_id===id)||{saldo:0,ganados:0,usados:0},med=id=>A.medallas.find(m=>m.participant_id===id);
   const tf=G.draft.t||(G.draft.t={nombre:t.nombre,canje_hasta:t.canje_hasta?new Date(t.canje_hasta).toLocaleDateString('en-CA',{timeZone:'America/Bogota'}):'',valor_punto_cop:t.valor_punto_cop,pts_etapa:t.pts_etapa,pts_trilogia:t.pts_trilogia,pts_salida:t.pts_salida,pts_evidencia:t.pts_evidencia,horas_pago:t.horas_pago,marca:t.marca,logo_url:t.logo_url||''});
   const C=G.confirm;
-  return`<div class="card g-adm"><h2 class="big" style="font-size:32px">Temporada de puntos</h2>
+  return`<div class="card g-adm"><h2 class="big" style="font-size:24px">Temporada de puntos</h2>
   ${t.cerrada_at?`<p class="g-limit off">Cerrada el ${fday(t.cerrada_at)}: los puntos sin usar expiraron.</p>`:''}
   <div class="g-form">
    <label>Nombre<input data-gf="t.nombre" value="${esc(tf.nombre)}"></label>
@@ -205,7 +206,7 @@ G.adminView=()=>{const {S,stages,fmt}=X();const A=G.ad;if(!A)return'<div class="
   <div class="row"><button class="b go" data-g="t-save">Guardar temporada</button>
   ${t.cerrada_at?`<button class="b" data-g="t-new">${C==='t-new'?'¿Seguro? Toca de nuevo':'Abrir nueva edición'}</button>`:`<button class="b" data-g="t-close">${C==='t-close'?'¿Seguro? Los puntos sin usar se pierden':'Cerrar temporada y expirar puntos'}</button>`}</div></div>
 
-  <div class="card g-adm"><h2 class="big" style="font-size:32px">Bonos extra</h2>
+  <div class="card g-adm"><h2 class="big" style="font-size:24px">Bonos extra</h2>
   <div class="g-form">
    <label>Corredor<select data-gf="b.pid"><option value="">Elige…</option>${P.map(p=>`<option value="${esc(p.id)}" ${G.draft.b?.pid===p.id?'selected':''}>${esc(p.name)} · CC ${esc(p.ced||'')}</option>`).join('')}</select></label>
    <label>Tipo<select data-gf="b.tipo">${[['salida_grupal',`Salida grupal (+${t.pts_salida})`],['evidencia',`Evidencia / redes (+${t.pts_evidencia})`],['ajuste','Ajuste manual']].map(([k,n])=>`<option value="${k}" ${G.draft.b?.tipo===k?'selected':''}>${n}</option>`).join('')}</select></label>
@@ -222,10 +223,10 @@ G.adminView=()=>{const {S,stages,fmt}=X();const A=G.ad;if(!A)return'<div class="
   <h3 style="margin-top:16px">Bonos dados</h3>${A.movimientos.slice(0,40).map(x=>`<div class="g-mov ${x.anulado?'anul':''}"><span>${esc(nm(x.participant_id))} · ${esc(movTxt(x))} · ${fday(x.created_at)}</span><span><b>${x.puntos>0?'+':''}${x.puntos}</b> ${x.anulado?'<span class="pill">Anulado</span>':`<button class="b sm" data-g="m-del" data-id="${x.id}">Anular</button>`}</span></div>`).join('')||'<p class="note">Ninguno todavía.</p>'}
   </div>
 
-  <div class="card g-adm"><h2 class="big" style="font-size:32px">Puntos por corredor</h2><div class="scroll"><table><thead><tr><th>Corredor</th><th>Medalla</th><th>Saldo</th><th>Ganados</th><th>Usados</th></tr></thead><tbody>
+  <div class="card g-adm"><h2 class="big" style="font-size:24px">Puntos por corredor</h2><div class="scroll"><table><thead><tr><th>Corredor</th><th>Medalla</th><th>Saldo</th><th>Ganados</th><th>Usados</th></tr></thead><tbody>
   ${P.map(p=>({p,b:bil(p.id),m:med(p.id)})).sort((a,b)=>b.b.ganados-a.b.ganados).map(({p,b,m})=>`<tr><td>${esc(p.name)}</td><td>${m?.completa?'<span class="pill ok">Dorada</span>':(m?.piezas?.length||0)+'/'+stages().length}</td><td><b>${b.saldo}</b></td><td>${b.ganados}</td><td>${b.usados}</td></tr>`).join('')}</tbody></table></div></div>
 
-  <div class="card g-adm"><h2 class="big" style="font-size:32px">Premios e inventario</h2>
+  <div class="card g-adm"><h2 class="big" style="font-size:24px">Premios e inventario</h2>
   ${A.premios.map(p=>`<div class="g-adprize ${p.activo?'':'off'}">${p.imagen_url?`<img src="${esc(p.imagen_url)}" alt="" class="g-thumb">`:'<div class="g-thumb g-ph">🎁</div>'}<div><b>${esc(p.nombre)}</b><div class="note">${p.puntos?pts(p.puntos):''}${p.puntos&&p.precio_cop?' · ':''}${p.precio_cop?'copago sobre '+cop(p.precio_cop):''} · máx ${p.max_por_persona} por persona${p.activo?'':' · oculto'}</div>
    <div class="row"><b class="${p.stock?'':'neg'}">Stock ${p.stock}</b> <span class="note">de ${p.stock_inicial}</span><button class="b sm" data-g="s-delta" data-id="${p.id}" data-v="-1" aria-label="Quitar uno">−1</button><button class="b sm" data-g="s-delta" data-id="${p.id}" data-v="1">+1</button><button class="b sm" data-g="s-delta" data-id="${p.id}" data-v="10">+10</button><button class="b sm" data-g="p-edit" data-id="${p.id}">Editar</button><button class="b sm" data-g="p-tog" data-id="${p.id}" data-v="${p.activo?0:1}">${p.activo?'Ocultar':'Mostrar'}</button></div></div></div>`).join('')||'<p class="note">Aún no hay premios.</p>'}
   <h3 style="margin-top:14px">${G.draft.p?.id?'Editar premio':'Nuevo premio'}</h3>
@@ -237,12 +238,12 @@ G.adminView=()=>{const {S,stages,fmt}=X();const A=G.ad;if(!A)return'<div class="
    <label>Foto<input type="file" accept="image/*" data-gup="p.imagen_url">${G.draft.p?.imagen_url?`<img src="${esc(G.draft.p.imagen_url)}" alt="" class="g-thumb">`:''}</label></div>
   <div class="row"><button class="b go" data-g="p-save">${G.draft.p?.id?'Guardar cambios':'Crear premio'}</button>${G.draft.p?.id?'<button class="b" data-g="p-new">Cancelar edición</button>':''}</div></div>
 
-  <div class="card g-adm"><h2 class="big" style="font-size:32px">Canjes</h2><p class="note">${A.canjes.filter(c=>c.estado==='pendiente_pago').length} pendientes de pago · ${A.canjes.filter(c=>c.estado==='confirmado').length} por entregar. Los copagos no pagados a tiempo se cancelan solos y devuelven stock y puntos.</p>
+  <div class="card g-adm"><h2 class="big" style="font-size:24px">Canjes</h2><p class="note">${A.canjes.filter(c=>c.estado==='pendiente_pago').length} pendientes de pago · ${A.canjes.filter(c=>c.estado==='confirmado').length} por entregar. Los copagos no pagados a tiempo se cancelan solos y devuelven stock y puntos.</p>
   <div class="scroll"><table class="stack"><thead><tr><th>Código</th><th>Corredor</th><th>Premio</th><th>Pago</th><th>Estado</th><th></th></tr></thead><tbody>
   ${A.canjes.map(c=>`<tr><td><b class="g-code">${esc(c.codigo)}</b></td><td>${esc(nm(c.participant_id))}</td><td>${esc(A.premios.find(p=>p.id===c.premio_id)?.nombre||'')}</td><td>${pts(c.puntos)}${c.cop?' + '+cop(c.cop):''}</td><td>${estado(c)}</td><td>${c.estado==='pendiente_pago'?`<button class="b sm" data-g="r-act" data-id="${c.id}" data-v="pagado">Marcar pagado</button>`:''}${c.estado==='confirmado'?`<button class="b sm" data-g="r-act" data-id="${c.id}" data-v="entregado">Entregado</button>`:''}${['pendiente_pago','confirmado'].includes(c.estado)?`<button class="b sm" data-g="r-act" data-id="${c.id}" data-v="cancelar">${C==='r-'+c.id?'¿Seguro?':'Cancelar'}</button>`:''}</td></tr>`).join('')||'<tr><td colspan="6" class="note">Sin canjes todavía.</td></tr>'}</tbody></table></div>
   <div class="row"><button class="b" data-g="r-csv">Descargar canjes (CSV)</button></div></div>
 
-  <div class="card g-adm"><h2 class="big" style="font-size:32px">Espacios publicitarios</h2><p class="note">Banners de patrocinadores en Mi desafío, Clasificación y Pasaporte, y un logo en las historias de Instagram. Se cuentan las veces que se muestran y los clics.</p>
+  <div class="card g-adm"><h2 class="big" style="font-size:24px">Espacios publicitarios</h2><p class="note">Banners de patrocinadores en Mi desafío, Clasificación y Pasaporte, y un logo en las historias de Instagram. Se cuentan las veces que se muestran y los clics.</p>
   ${A.anuncios.map(a=>`<div class="g-adprize ${a.activo?'':'off'}">${a.imagen_url?`<img src="${esc(a.imagen_url)}" alt="" class="g-thumb">`:'<div class="g-thumb g-ph">📣</div>'}<div><b>${esc(a.anunciante)}</b> <span class="pill">${esc(UB[a.ubicacion])}</span><div class="note">${esc(a.texto)} ${a.desde||a.hasta?'· '+(a.desde||'…')+' a '+(a.hasta||'…'):''}</div><div class="note">${a.impresiones} vistas · ${a.clics} clics</div>
    <div class="row"><button class="b sm" data-g="a-edit" data-id="${a.id}">Editar</button><button class="b sm" data-g="a-tog" data-id="${a.id}" data-v="${a.activo?0:1}">${a.activo?'Pausar':'Activar'}</button><button class="b sm" data-g="a-del" data-id="${a.id}">${C==='a-'+a.id?'¿Seguro?':'Borrar'}</button></div></div></div>`).join('')}
   <h3 style="margin-top:14px">${G.draft.a?.id?'Editar anuncio':'Nuevo anuncio'}</h3>
@@ -284,7 +285,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-g]')
     else if(g==='canje')canjeModal(+id);
     else if(g==='canje-ok'){const mod=document.querySelector('input[name=g-mod]:checked')?.value||'puntos';
       const r=await rpc('canjear',{...who(),p_premio:+id,p_modalidad:mod,p_puntos:mod==='copago'?+($('g-pts')?.value||0):null});
-      modal(`<h2 class="big" style="font-size:34px">¡Canje hecho!</h2><p>Tu código</p><div class="g-code big" style="font-size:52px">${esc(r.codigo)}</div>
+      modal(`<h2 class="big" style="font-size:26px">¡Canje hecho!</h2><p>Tu código</p><div class="g-code big" style="font-size:52px">${esc(r.codigo)}</div>
         <p>${r.estado==='pendiente_pago'?`Usaste ${pts(r.puntos)}. Falta pagar <b>${cop(r.cop)}</b>${r.vence_pago_at?' antes del '+fday(r.vence_pago_at):''}. El organizador te indicará cómo pagar.`:`Usaste ${pts(r.puntos)}. Muestra este código para reclamar tu premio.`}</p>
         <div class="row" style="justify-content:center"><button class="b go" data-g="close">Listo</button></div>`);await G.load();render()}
     else if(g==='close')closeModal();
