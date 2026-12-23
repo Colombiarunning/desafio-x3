@@ -155,6 +155,10 @@ tr.first td{font-weight:700}
 /* Progreso */
 .prog{margin:6px 0 4px}.bar{height:14px;border-radius:4px;background:var(--soft);border:1px solid var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ev-col),var(--yel));transition:width .4s}.prog p{margin:6px 0 0;font-size:18px}.prog b{font:800 semi-expanded 20px Archivo,system-ui,sans-serif}
 .toast{position:fixed;left:50%;bottom:calc(20px + var(--bn));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:4px;font-weight:600;display:none;z-index:11;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);max-width:calc(100vw - 32px);text-align:center}
+/* Aviso de cookies */
+.cookies{position:fixed;left:12px;right:12px;bottom:calc(12px + var(--bn));z-index:8;margin:0 auto;max-width:640px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--card);border:1px solid var(--line2);border-radius:8px;padding:14px 16px;box-shadow:0 16px 40px -12px rgba(0,0,0,.5)}
+.cookies p{margin:0;flex:1 1 280px;font-size:14px;line-height:1.45}.cookies .row{margin:0;flex:1 0 auto}.cookies .b{flex:1 1 0;white-space:nowrap;min-height:44px;padding:8px 18px;font-size:15px}
+@media(max-width:720px){.cookies{padding:10px 12px;gap:8px}}
 /* Organizar */
 .edit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}.edit .row{grid-column:1/-1;margin:0}
 .desc-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-items:end;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.desc-form label{display:grid;gap:4px;font-weight:600;font-size:14px}.desc-form label.chk{display:flex}
@@ -275,15 +279,17 @@ form .row>.b.go,.joincard .row>.b.go,.stage .row>.b.go,.stage .row>.b.stop,.envi
 <footer class="foot"><div class="wrap foot-in">
   <div><a href="#" class="logo" aria-label="Colombia Running, inicio"><img src="marca/logo.svg" alt="" width="1005" height="314"></a><p>Retos y carreras presenciales y virtuales. Corre a tu ritmo, registra tu tiempo y tu ruta, y gana tu medalla.</p></div>
   <div><h4>Participa</h4><a href="#">Eventos vigentes</a><a href="#" data-foot="faq">Preguntas frecuentes</a><a href="#" data-foot="login">Iniciar sesión</a></div>
-  <div><h4>Contacto</h4><a href="https://wa.me/573208934430" target="_blank" rel="noopener">WhatsApp 320 893 4430</a><a href="https://www.instagram.com/colombiarunningofc" target="_blank" rel="noopener">Instagram @colombiarunningofc</a><a href="#organizar">Panel del organizador</a></div>
+  <div><h4>Contacto</h4><a href="https://wa.me/573208934430" target="_blank" rel="noopener">WhatsApp 320 893 4430</a><a href="https://www.instagram.com/colombiarunningofc" target="_blank" rel="noopener">Instagram @colombiarunningofc</a><a href="#organizar">Panel del organizador</a><a href="#" id="cookies-link" hidden>Cookies</a></div>
   <p class="copy">© <span id="yr">2026</span> Colombia Running. Pagos seguros con Wompi.</p>
 </div></footer>
 <div class="modal" id="modal" hidden><div class="congrats" role="dialog" aria-modal="true" aria-labelledby="cg-t"><h2 id="cg-t">¡FELICITACIONES!</h2><p style="font-size:20px;font-weight:600">CUMPLISTE LA ETAPA</p><img id="cg-medal" class="cg-medal" alt="Tu medalla" hidden><p id="cg-stage" style="font:800 semi-expanded 22px Archivo,system-ui,sans-serif"></p><div class="total" id="cg-time"></div><p class="note" style="color:#fff">Si quieres, agrega una foto de recuerdo o de prueba.</p><div class="row" style="justify-content:center"><label class="b w"><input class="sr" type="file" accept="image/*" capture="environment" id="cg-file">Agregar foto</label><button class="b w" id="cg-story" data-g="story">Historia para Instagram</button><button class="b" id="cg-close">Cerrar</button></div><div id="cg-envio" hidden style="background:rgba(255,255,255,.15);border-radius:4px;padding:12px;margin:10px 0"><p id="cg-envio-t" style="margin:0 0 8px;font-weight:600"></p><button class="b w" id="cg-envio-b">Dejar mi dirección de envío</button></div><p class="note" id="cg-pts" style="color:#fff">Tu pieza de la medalla virtual y tus puntos se activan cuando el organizador valide la etapa.</p></div></div>
+<section class="cookies" id="cookies" aria-label="Aviso de cookies" hidden><p>¿Aceptas cookies de Google Analytics? Nos dicen cuántos nos visitan, su ciudad y su dispositivo, nunca tu nombre, cédula ni correo.</p><div class="row"><button class="b" data-cookies="no">No, gracias</button><button class="b" data-cookies="si">Aceptar</button></div></section>
 <div class="toast" id="toast" role="status"></div>
 <link rel="stylesheet" href="gam.css?v=3">
-<script src="config.js?v=3"></script>
+<script src="config.js?v=4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script src="gam.js?v=3"></script>
-<script src="app.js?v=29"></script>
+<script src="medir.js?v=1"></script>
+<script src="app.js?v=30"></script>
 </body>
 </html>

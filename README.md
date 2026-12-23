@@ -28,7 +28,8 @@ Colores: noche `#0B1433`, azul `#16309A` / `#0F2377`, amarillo sol `#FFC800` (bo
 |---|---|
 | `index.html` | La página |
 | `app.js` | La lógica de la app |
-| `config.js` | La URL y la clave pública de Supabase |
+| `config.js` | La URL y la clave pública de Supabase, y el ID de Google Analytics (`medicionId`) |
+| `medir.js` | Aviso de cookies y estadísticas de visitas. Solo mide a quien acepta, y nunca envía datos personales ni la dirección real de la página |
 | `supabase/schema.sql` | Tablas, permisos, funciones y almacenamiento de fotos (todo junto) |
 | `supabase/002_mapa_en_vivo.sql` | Solo el cambio del mapa en vivo, para proyectos ya creados |
 | `supabase/004_multievento.sql` | Varios eventos, inscripción por evento y medalla por evento. Ejecútalo después de `003` |
