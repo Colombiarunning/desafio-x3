@@ -18,9 +18,11 @@ function activar(){if(activo)return;activo=true;window['ga-disable-'+ID]=false;
   if(window.dataLayer)return;
   window.dataLayer=[];
   gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
-  gtag('set',{page_location:location.origin+'/',page_referrer:REF});
+  /* Con "set" y no solo en "config": la etiqueta de Google se configura sola y descarta las opciones de "config",
+     y entonces manda una visita de más, sin las etiquetas utm_ */
+  gtag('set',{page_location:location.origin+'/',page_referrer:REF,send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});
   gtag('js',new Date());
-  gtag('config',ID,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});
+  gtag('config',ID,{send_page_view:false});
   const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(ID);document.head.append(s)}
 function desactivar(){activo=false;window['ga-disable-'+ID]=true;set(KPAGO,null);
   document.cookie.split(';').map(c=>c.split('=')[0].trim()).filter(n=>/^_ga(_|$)/.test(n)).forEach(n=>{
