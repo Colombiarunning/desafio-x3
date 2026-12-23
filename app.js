@@ -143,7 +143,7 @@ function render(){
   if(S.tab!=='admin'&&S.tab!=='home'&&!e){S.tab='home';S.ev=null;history.replaceState(null,'',location.pathname);return render()}
   v.innerHTML=S.tab==='home'?homeView():S.tab==='rank'?rankView()+(G?G.ads('clasificacion'):''):S.tab==='pass'&&G?G.view():S.tab==='admin'?adminView()+(S.admin&&G&&evById(S.adEv)?.pasaporte?G.adminView():''):meView();
   $('live').hidden=!(S.tab==='admin'&&S.admin);if(!$('live').hidden)drawMap();
-  tick();
+  tick();window.X3M?.pagina(S,{evById,joined});
 }
 /* Refresco en segundo plano: no debe borrar lo que la persona está escribiendo */
 /* etapas=true: se añadió o quitó una etapa; sus campos ya están en S.editStages y su número pudo cambiar */
@@ -452,7 +452,7 @@ function wompiCustomer(f){const cel=String(f.customer.cel||'').replace(/^\+?57/,
   return{email:f.customer.email,fullName:f.customer.name,...(cel?{phoneNumber:cel,phoneNumberPrefix:'+57'}:{}),...(f.customer.ced?{legalId:f.customer.ced,legalIdType:'CC'}:{})}}
 const retUrl=ev=>location.origin+location.pathname+'?ev='+encodeURIComponent(ev);  // sin #: Wompi agrega &id=... al final
 // Respaldo: pagar en la página de Wompi (sale de la página y vuelve sola al terminar)
-async function pagarFuera(ev){const f=await fx({accion:'firmar',...who(),p_event:ev,p_codigo:S.code[ev]?.codigo||undefined});if(f.gratis){await load();toast('¡Listo! Quedaste inscrito con el código.');return}const c=wompiCustomer(f);
+async function pagarFuera(ev){const f=await fx({accion:'firmar',...who(),p_event:ev,p_codigo:S.code[ev]?.codigo||undefined});if(f.gratis){window.X3M?.gratis(ev);await load();toast('¡Listo! Quedaste inscrito con el código.');return}window.X3M?.pago(ev,f);const c=wompiCustomer(f);
   const q=new URLSearchParams({'public-key':f.publicKey,currency:f.currency,'amount-in-cents':String(f.amountInCents),reference:f.reference,'signature:integrity':f.integrity,'redirect-url':retUrl(ev),
     'customer-data:email':c.email||'','customer-data:full-name':c.fullName||''});
   if(c.phoneNumber){q.set('customer-data:phone-number',c.phoneNumber);q.set('customer-data:phone-number-prefix','+57')}
@@ -461,9 +461,10 @@ async function pagarFuera(ev){const f=await fx({accion:'firmar',...who(),p_event
 async function fx(body){const {data,error}=await sb.functions.invoke('wompi',{body});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||j.motivo||m}catch{}throw new Error(m)}return data}
 async function pagar(ev){
   const cod=S.code[ev]?.codigo||undefined;
-  if(S.code[ev]&&S.code[ev].final<=0){const g=await fx({accion:'firmar',...who(),p_event:ev,p_codigo:cod});if(g.gratis){await load();toast('¡Listo! Quedaste inscrito con el código '+g.codigo+'.');return}}
+  if(S.code[ev]&&S.code[ev].final<=0){const g=await fx({accion:'firmar',...who(),p_event:ev,p_codigo:cod});if(g.gratis){window.X3M?.gratis(ev);await load();toast('¡Listo! Quedaste inscrito con el código '+g.codigo+'.');return}}
   const [f]=await Promise.all([fx({accion:'firmar',...who(),p_event:ev,p_codigo:cod}),wompiJs()]);S.paySandbox=!!f.sandbox;
-  if(f.gratis){await load();toast('¡Listo! Quedaste inscrito con el código '+f.codigo+'.');return}
+  if(f.gratis){window.X3M?.gratis(ev);await load();toast('¡Listo! Quedaste inscrito con el código '+f.codigo+'.');return}
+  window.X3M?.pago(ev,f);
   if(!S.ins.some(x=>x.participant_id===S.me.id&&x.event_id===ev))S.ins.push({participant_id:S.me.id,event_id:ev,pagada:false});render();
   const cfg={currency:f.currency,amountInCents:f.amountInCents,reference:f.reference,publicKey:f.publicKey,signature:{integrity:f.integrity},
     redirectUrl:retUrl(ev),customerData:wompiCustomer(f)};
@@ -550,7 +551,7 @@ document.addEventListener('click',async e=>{
     else if(a==='payout'){await pagarFuera(S.ev)}
     else if(a==='paycheck'){await esperarPago(S.ev,null)}
     else if(a==='paymark'){await rpc('admin_marcar_pago',{p_pid:b.dataset.u,p_event:S.adEv,p_pagada:b.dataset.v==='1'});await load();toast(b.dataset.v==='1'?'Marcado como pagado':'Pago quitado')}
-    else if(a==='join'){await rpc('join_event',{...who(),p_event:S.ev});S.ins.push({participant_id:S.me.id,event_id:S.ev});render();toast('¡Listo! Ya estás inscrito en '+(cur()?.name||'el evento')+'.');load()}
+    else if(a==='join'){await rpc('join_event',{...who(),p_event:S.ev});window.X3M?.gratis(S.ev);S.ins.push({participant_id:S.me.id,event_id:S.ev});render();toast('¡Listo! Ya estás inscrito en '+(cur()?.name||'el evento')+'.');load()}
     else if(a==='nomedal'){const {error}=await sb.from('events').update({medal_url:null}).eq('id',S.adEv);if(error)throw error;await load();toast('Imagen quitada')}
     else if(a==='nocover'){const {error}=await sb.from('events').update({cover_url:null}).eq('id',S.adEv);if(error)throw error;syncEdit();await load();toast('Portada quitada')}
     else if(a==='add'){syncEdit();S.editStages.push({id:S.adEv.slice(0,20)+'-'+Date.now().toString(36),name:'Etapa '+(S.editStages.length+1),desc:'',km:'',open:false,date:''});document.activeElement?.blur();soft(true)}
@@ -582,7 +583,7 @@ document.addEventListener('submit',async e=>{
       const r=await rpc('registro_rapido',{p_event:ev,p_name:$('rq-name').value,p_email:$('rq-mail').value,p_ced:$('rq-ced').value,p_cel:$('rq-cel').value,p_ciudad:$('rq-ciu').value,p_direccion:$('rq-dir').value,p_consent:$('rq-ok').checked});
       S.me={id:r.id,secret:r.secret,name:r.name};S.hasPass=false;ls.set('x3-me',S.me);document.activeElement?.blur();(S.autoChk=S.autoChk||{})[ev]=1;/* el pago se abre enseguida: no revisar uno anterior */await load();window.scrollTo({top:0,behavior:'smooth'});
       if(joined(S.me.id,ev)){toast('¡Hola, '+r.name.split(/\s+/)[0]+'! Ya estás inscrito.');return}
-      if(precio(E))await pagar(ev);else toast('¡Inscrito!')}
+      if(precio(E))await pagar(ev);else{window.X3M?.gratis(ev);toast('¡Inscrito!')}}
     else if(f.id==='codigo'){const c=$('cod-in').value.trim();if(!c){delete S.code[S.ev];render();return}
       const r=await rpc('probar_codigo',{p_event:S.ev,p_codigo:c});S.code[S.ev]=r;render();toast(r.final<=0?'¡Código aplicado! La inscripción te queda gratis.':'Código aplicado: −'+cop(r.descuento))}
     else if(f.id==='envio'){const ev=f.dataset.ev;await rpc('guardar_envio',{...who(),p_event:ev,p_nombre:$('en-nom').value,p_direccion:$('en-dir').value,p_barrio:$('en-bar').value,p_ciudad:$('en-ciu').value,p_departamento:$('en-dep').value,p_telefono:$('en-tel').value,p_notas:$('en-not').value});
