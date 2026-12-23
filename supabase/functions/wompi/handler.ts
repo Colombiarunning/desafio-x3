@@ -37,10 +37,10 @@ export function correoHtml(d: any, site: string) {
   const link = `${site}/#acceso=${d.id}.${d.secret}&ev=${encodeURIComponent(d.event_id)}`;
   const medal = medalAbs(d.medal_url, site);
   const envio = d.direccion ? `<p style="margin:0 0 6px"><b>Envío de ${escHtml(d.envio_texto || "tu premio")}:</b> ${escHtml(d.direccion)}, ${escHtml(d.ciudad)}.</p>` : "";
-  const html = `<!doctype html><html><body style="margin:0;background:#f4f2ee;font-family:Arial,Helvetica,sans-serif;color:#16130f">
+  const html = `<!doctype html><html><body style="margin:0;background:#f4f6fb;font-family:Archivo,Arial,Helvetica,sans-serif;color:#0b1433">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:16px;overflow:hidden">
-<tr><td style="background:#121110;color:#fff;padding:18px 24px;font-weight:bold;letter-spacing:2px">COLOMBIA <span style="color:#ffd23f">RUNNING</span></td></tr>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:8px;overflow:hidden">
+<tr><td bgcolor="#0b1433" style="background:#0b1433;color:#fff;padding:14px 20px;font-weight:bold;font-size:20px"><img src="${site}/marca/logo-correo.png" alt="COLOMBIA RUNNING" width="200" style="display:block;width:200px;height:auto"></td></tr>
 <tr><td style="padding:28px 24px 8px">
 ${medal ? `<img src="${escHtml(medal)}" alt="Medalla" width="140" style="display:block;margin:0 auto 16px;width:140px;height:auto">` : ""}
 <h1 style="font-size:26px;margin:0 0 8px">¡Estás inscrito, ${escHtml(String(d.name || "").split(/\s+/)[0])}!</h1>
@@ -49,10 +49,10 @@ ${medal ? `<img src="${escHtml(medal)}" alt="Medalla" width="140" style="display
 ${d.monto ? `<p style="margin:0 0 6px"><b>Valor pagado:</b> ${pesos(d.monto)}${d.referencia ? ` · Ref. ${escHtml(d.referencia)}` : ""}</p>` : ""}
 ${envio}
 <p style="margin:16px 0;font-size:16px;line-height:1.5">${d.modalidad === "virtual" ? "Es un reto virtual: el día del reto abre este enlace en tu celular, toca <b>Iniciar etapa</b> y sal a correr. Al terminar toca <b>Detener y guardar</b>." : "Con este enlace entras a tu inscripción desde cualquier celular."}</p>
-<p style="text-align:center;margin:24px 0"><a href="${escHtml(link)}" style="background:#d7301f;color:#fff;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:999px;display:inline-block">Entrar a mi reto</a></p>
-<p style="margin:0 0 16px;font-size:14px;color:#5d574f">Desde ahí también puedes crear tu contraseña para entrar con tu cédula en cualquier celular. No compartas este enlace: es tu acceso personal.</p>
+<p style="text-align:center;margin:24px 0"><a href="${escHtml(link)}" style="background:#ffc800;color:#0b1433;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:4px;display:inline-block">Entrar a mi reto</a></p>
+<p style="margin:0 0 16px;font-size:14px;color:#4f5a7c">Desde ahí también puedes crear tu contraseña para entrar con tu cédula en cualquier celular. No compartas este enlace: es tu acceso personal.</p>
 </td></tr>
-<tr><td style="padding:16px 24px;background:#f7f5f1;font-size:13px;color:#5d574f">¿Dudas? Escríbenos por WhatsApp al 320 893 4430 o en Instagram @colombiarunningofc.</td></tr>
+<tr><td style="padding:16px 24px;background:#edf0f8;font-size:13px;color:#4f5a7c">¿Dudas? Escríbenos por WhatsApp al 320 893 4430 o en Instagram @colombiarunningofc.</td></tr>
 </table></td></tr></table></body></html>`;
   return { asunto: `Inscripción confirmada: ${d.event_name}`, html, link };
 }

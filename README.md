@@ -18,6 +18,10 @@ Página web de eventos deportivos de Colombia Running, presenciales y virtuales.
 - **Publicidad**: banners de patrocinadores en Mi desafío, Clasificación y Pasaporte, y logo de patrocinador en las historias, con conteo de vistas y clics.
 - El panel del organizador está en `/#organizar`. Ahí se configuran las etapas, se ven correo, cédula, fotos y rutas, se validan etapas y se descarga un CSV.
 
+## Marca
+
+Colores: noche `#0B1433`, azul `#16309A` / `#0F2377`, amarillo sol `#FFC800` (botones principales, con texto noche), rojo meta `#E3122D`, oro `#F7DC92` / `#DDA63A`. Letra: Archivo, ancha y gruesa en los títulos, con el corte horizontal del logo. Todo sale de las variables al inicio de `index.html`; el color de cada evento se elige en `/#organizar`.
+
 ## Archivos
 
 | Archivo | Qué es |
@@ -34,6 +38,7 @@ Página web de eventos deportivos de Colombia Running, presenciales y virtuales.
 | `supabase/008_precio_obligatorio.sql` | Al poner precio a un evento, todos los inscritos sin pago quedan con pago pendiente |
 | `supabase/009_descuentos_envios.sql` | Códigos de descuento (porcentaje o pesos, límite de usos y vencimiento) y dirección de envío del premio al terminar un evento |
 | `supabase/functions/wompi/` | Función de Supabase que firma los pagos y recibe los eventos de Wompi |
+| `marca/` | Logo del cóndor, íconos, octágono y la imagen que sale al compartir el enlace. `logo-correo.png` es el del correo de confirmación |
 | `medallas/` | Imágenes de medallas que vienen con la página |
 | `supabase/011_eliminar_evento.sql` | Eliminar un evento desde el panel, con copia de respaldo en `eventos_eliminados`. Ejecútalo después de `010` |
 | `supabase/012_activo_inactivo.sql` | Evento inactivo: sin inscripciones nuevas, pero los inscritos pueden entrar y terminar. Ejecútalo después de `011` |
